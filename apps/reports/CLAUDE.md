@@ -21,12 +21,13 @@ components. Registered as `apps.reports` (label `reports`, admin heading
   rows; `final_finding`, `categoria_finding`, `dominio_finding`),
   `action_criteria` (the norm's `action_text` for each level
   reached) and `recommendations` (one dominio row's matrix text per recommended
-  level reached). Pure functions of report data. Shares are the
+  level reached), and Guía I's lead sentence and per-área shares
+  (`guia1_lead`, `guia1_shares`). Pure functions of report data. Shares are the
   row's largest-remainder percents, as the charts print them; ranking and ties
   use exact fractions.
 - `content.py` — fixed consultancy text as constants: `RECOMMENDATIONS` (dominio
   key → level → text), `CONFIDENTIALITY_NOTICE` (formatted with the company's
-  `name`), `GLOSSARY`, `LFT_ARTICLES`, `OBJECTIVE_PLACEHOLDER`. Transcribed from
+  `name`), `GLOSSARY`, `LFT_ARTICLES`, `OBJECTIVE` (paragraphs split on blank lines). Transcribed from
   the client's report template (*Ejemplo Reporte Resultados*, in the shared Drive). The norm's own action criteria stay in
   `apps/nom035/_nom035_scoring.py`.
 - `sections.py` — **the report's structure.** `REGISTRY` is one ordered tuple of

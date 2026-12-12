@@ -84,6 +84,11 @@
   margin: 0 0 0.75rem;
 }
 
+/* A paragraph that continues a formal text: first line indented. */
+.report-prose .report-indent {
+  text-indent: 2.5em;
+}
+
 /* A finding: the lead line, then one row per (share, name) with the shares
    right-aligned in their own column. */
 .report-finding {

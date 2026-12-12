@@ -263,6 +263,21 @@ def test_the_page_sections_are_headings_in_sentence_case(
     assert ">Quienes respondieron</h2>" in html
 
 
+def test_the_guia1_card_speaks_of_apoyo_psicologico(
+    client, setup, make_user_with_profile
+):
+    html = _results_page(client, setup, make_user_with_profile)
+    card = html[html.index('id="guia1-titulo"') : html.index('id="perfil-titulo"')]
+    assert "requieren apoyo psicológico" in card or "requiere apoyo psicológico" in card
+    for label in (
+        "No se identificó la presencia de un ATS",
+        "Han sido sujetos a un ATS",
+        "Requieren apoyo psicológico",
+    ):
+        assert label in card
+    assert "valoración clínica" not in html
+
+
 def test_the_filters_are_the_rosters_dialog_of_chips(
     client, setup, make_user_with_profile
 ):

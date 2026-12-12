@@ -28,7 +28,7 @@ The second row: participation, Guía I and who answered. None of it changes with
     <h2 id="guia1-titulo" class="text-base font-semibold text-neutral-900">Guía I: acontecimientos traumáticos severos</h2>
     <div class="mt-4 flex items-baseline gap-3">
       <span class="text-3xl font-medium text-neutral-900 tabular-nums">{{ guia1_card.positive }}</span>
-      <span class="text-sm text-neutral-700">colaborador{{ guia1_card.positive|pluralize:"es" }} requiere{{ guia1_card.positive|pluralize:"n" }} valoración clínica</span>
+      <span class="text-sm text-neutral-700">colaborador{{ guia1_card.positive|pluralize:"es" }} requiere{{ guia1_card.positive|pluralize:"n" }} apoyo psicológico</span>
     </div>
     <span class="mt-5 flex h-3 gap-0.5 overflow-hidden rounded-full bg-white" aria-hidden="true">
       {% for s in guia1_card.slices %}<span class="shrink-0 {{ s.color|swatch }}" style="width: {{ s.share }}%"></span>{% endfor %}

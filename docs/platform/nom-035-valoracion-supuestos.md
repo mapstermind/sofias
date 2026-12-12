@@ -43,14 +43,7 @@ vista completa revelaría a quienes quedaron fuera.
   esa área quedó oculta en la vista completa (más protección, pero el Ejecutivo
   principal vería menos áreas).
 
-## 2. Reporte: texto del Objetivo 🟡
-
-- **Supuesto actual:** la sección **Objetivo** es un texto fijo, igual para todos
-  los reportes, y por ahora es un texto provisional.
-- **Lo que necesitamos:** el texto definitivo. Ya está decidido que el texto es
-  fijo y no cambia según el tamaño de la empresa ni las guías aplicadas.
-
-## 3. Encuesta: instrucciones para quien responde 🟡
+## 2. Encuesta: instrucciones para quien responde 🟡
 
 - **Supuesto actual:** la primera vez que alguien abre la encuesta ve unas
   instrucciones redactadas a partir de los puntos que la propia norma pide
@@ -61,7 +54,7 @@ vista completa revelaría a quienes quedaron fuera.
   video apunta, por ahora, a la página principal de YouTube.
 - **Confidencialidad:** el texto **no promete** que la empresa vea solo
   resultados de grupo, porque no es así: el **Ejecutivo principal** ve el nivel
-  de riesgo de cada colaborador (y si requiere valoración clínica por la Guía I)
+  de riesgo de cada colaborador (y si requiere apoyo psicológico por la Guía I)
   en su página de detalle, y **Administración** ve además sus respuestas.
 - **A quién acudir:** cuando a alguien le falta un código o no tiene acceso, la
   aplicación le dice que lo pida a **"quien te invitó"**.
@@ -71,7 +64,7 @@ vista completa revelaría a quienes quedaron fuera.
   el nivel de riesgo individual; y si "quien te invitó" basta o
   conviene nombrar un área (por ejemplo, Recursos Humanos).
 
-## 4. Reporte por localidad 🟡
+## 3. Reporte por localidad 🟡
 
 - **Supuesto actual:** cada empresa registrada en la plataforma tiene **un solo
   Reporte de resultados**, que la cubre completa. Una empresa puede registrar

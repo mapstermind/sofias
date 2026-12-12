@@ -178,7 +178,7 @@ def _portada(ctx):
 
 
 def _objetivo(ctx):
-    return {"objective": content.OBJECTIVE_PLACEHOLDER}
+    return {"paragraphs": content.OBJECTIVE.split("\n\n")}
 
 
 def _actividades(ctx):
@@ -241,23 +241,41 @@ def _final(ctx):
     }
 
 
-def _with_legend(ctx):
-    return {"legend": LEGEND}
-
-
-def _participacion(ctx):
-    """Each área as the results dashboard draws it: counts, bar, level percents."""
+def _area(ctx):
+    """The áreas where someone reached Medio or above, as the results dashboard
+    draws them: a bar of the calificación final, its level percents, and the
+    share in Alto o Muy alto."""
     rows = []
     for row in ctx.data.participation:
-        pct = text.row_percents(row) if row.counts else {}
+        counts = dict(row.counts)
+        if not any(counts.get(lvl) for lvl in text.RECOMMENDED):
+            continue
+        pct = text.row_percents(row)
         rows.append(
             {
                 "row": row,
                 "levels": [(lvl, pct[lvl]) for lvl in c.NDR_ORDER if lvl in pct],
-                "high_share": text.high_share_text(row) if row.counts else "",
+                "high_share": text.high_share_text(row),
             }
         )
     return {"rows": rows, "legend": LEGEND}
+
+
+def _guia1(ctx):
+    data = ctx.data
+    if not data.guia1:
+        return {}
+    return {
+        "lead": text.guia1_lead(data.guia1),
+        "areas": [
+            {
+                "label": a.label,
+                "shares": text.guia1_shares(a.guia1) if a.guia1 else None,
+                "positive": a.guia1.positive if a.guia1 else None,
+            }
+            for a in data.areas
+        ],
+    }
 
 
 def _categoria(ctx):
@@ -294,12 +312,15 @@ def _dominio(ctx):
 _R = _T + "results/"
 
 RESULTS_CHILDREN = (
-    Section("resultados.perfil", "Perfil de quienes respondieron", _R + "_perfil.html"),
+    Section(
+        "resultados.perfil",
+        "Características de quienes respondieron",
+        _R + "_perfil.html",
+    ),
     Section(
         "resultados.participacion",
         "Participación por área",
         _R + "_participacion.html",
-        _participacion,
     ),
     Section("resultados.final", "Calificación final", _R + "_final.html", _final),
     Section(
@@ -320,10 +341,12 @@ RESULTS_CHILDREN = (
         "resultados.area",
         "Resultados por área",
         _R + "_area.html",
-        _with_legend,
+        _area,
         break_before=True,
     ),
-    Section("resultados.guia1", "Guía I", _R + "_guia1.html", break_before=True),
+    Section(
+        "resultados.guia1", "Guía I", _R + "_guia1.html", _guia1, break_before=True
+    ),
 )
 
 REGISTRY = (

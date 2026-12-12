@@ -21,9 +21,27 @@ CONFIDENTIALITY_NOTICE = (
     "publicado en el Diario Oficial de la Federación el 23 de octubre de 2018."
 )
 
-OBJECTIVE_PLACEHOLDER = (
-    "Texto del objetivo pendiente de definir por la persona responsable de la "
-    "evaluación."
+# Paragraphs separated by a blank line; every one after the first is indented.
+OBJECTIVE = (
+    "Evaluar los Factores de Riesgo Psicosocial en la Organización, a través de "
+    "la aplicación de las Guías de Referencia, de acuerdo con lo señalado en la "
+    "NOM-035-STPS-2018.\n"
+    "\n"
+    "Esta evaluación tiene como finalidad determinar los factores de riesgo "
+    "psicosocial a los que están expuestos los trabajadores, identificar las "
+    "condiciones y situaciones laborales que podrían representar un riesgo para "
+    "su bienestar, y reconocer las áreas de oportunidad dentro de la "
+    "organización.\n"
+    "\n"
+    "A partir de los resultados, se busca proporcionar información que permita "
+    "establecer medidas de prevención, control e intervención orientadas a "
+    "mitigar los factores de riesgo identificados, fortalecer las condiciones "
+    "laborales y promover un entorno organizacional favorable.\n"
+    "\n"
+    "Es importante señalar que la identificación y el análisis de los factores "
+    "de riesgo psicosocial, no contemplan una evaluación psicológica individual "
+    "de los trabajadores ni tienen como propósito diagnosticar trastornos "
+    "mentales o condiciones de salud."
 )
 
 # {dominio_key: {ndr_level: recommendation}}, one row of the template's table.

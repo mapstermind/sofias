@@ -232,11 +232,11 @@ filtered scope), *Respondieron* (the group's scored questionnaires),
 *Pendientes*, the overall percent and a row of marks, one per *k* accounts so
 the row never exceeds 45 marks.
 
-**Guía I.** A headline count — *"4 colaboradores requieren valoración
-clínica"* — over a bar of three outcomes with a legend giving each outcome's
-percent and count: *Sin acontecimiento* (`guia1_event` false), *Acontecimiento
-sin requerir valoración* (`guia1_event` true, `guia1_positive` false), *Requiere
-valoración clínica* (`guia1_positive` true). No names appear. A suppressed group
+**Guía I.** A headline count — *"4 colaboradores requieren apoyo
+psicológico"* — over a bar of three outcomes with a legend giving each outcome's
+percent and count: *No se identificó la presencia de un ATS* (`guia1_event`
+false), *Han sido sujetos a un ATS* (`guia1_event` true, `guia1_positive` false),
+*Requieren apoyo psicológico* (`guia1_positive` true). No names appear. A suppressed group
 has no Guía I card.
 
 **Quienes respondieron.** Sexo as a figure per sex over a two-part bar; *Sin
@@ -439,8 +439,8 @@ Colors:
   neither reuses a risk color.
 - **Age** — every band `series-1`; "Sin dato" `neutral-300`. Position encodes the
   band and height the count, so one hue suffices.
-- **Guía I** — Sin acontecimiento `neutral-300`, Acontecimiento sin requerir
-  valoración `#CA9429`, Requiere valoración clínica `#7A1010`: fixed colors taken
+- **Guía I** — No se identificó la presencia de un ATS `neutral-300`, Han sido
+  sujetos a un ATS `#CA9429`, Requieren apoyo psicológico `#7A1010`: fixed colors taken
   from the risk ramp, outside the palette.
 
 ### Results data

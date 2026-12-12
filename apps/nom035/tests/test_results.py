@@ -574,3 +574,13 @@ def test_distribution_row_counts_alto_and_muy_alto():
     assert row.at_risk == 3
     assert row.at_risk_percent == 30
     assert DistributionRow(key="x", label="X", n=0, counts=()).at_risk_percent == 0
+
+
+def test_guia1_slices_name_the_three_outcomes():
+    from apps.nom035.results import Guia1
+
+    assert [s.label for s in Guia1(none=1, event=2, positive=3).slices] == [
+        "No se identificó la presencia de un ATS",
+        "Han sido sujetos a un ATS",
+        "Requieren apoyo psicológico",
+    ]

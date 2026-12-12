@@ -50,8 +50,8 @@ generalization of this one (see `docs/adr/adr-0003-per-instrument-survey-process
 - `report_results(assignment) -> ReportResults` in `results.py` — the NOM-035
   report's read (`apps/reports/snapshot.py` is its only caller): `Results` for the
   whole assignment (`WHOLE_ASSIGNMENT`, every área shown however small),
-  `registered` (activated members) and per-área categoría distributions plus
-  Guía I counts (`AreaResults`).
+  `registered` (every colaborador profile of the company, activated or not) and
+  per-área Guía I counts (`AreaResults`).
   `period_span(first, last)` formats the application span ("3 feb – 10 mar 2026",
   "" when nothing was answered) and `local_date` converts a timestamp to a local
   date; both serve the survey selector and the report's *Selección de la

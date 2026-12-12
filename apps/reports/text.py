@@ -7,7 +7,7 @@ from fractions import Fraction
 from apps.core.charts import largest_remainder
 from apps.nom035 import _nom035_scoring as cfg
 from apps.nom035 import constants as c
-from apps.nom035.results import DistributionRow
+from apps.nom035.results import DistributionRow, Guia1
 from apps.reports.content import RECOMMENDATIONS
 from apps.reports.snapshot import ReportData
 
@@ -32,6 +32,28 @@ def high_share_text(row: DistributionRow) -> str:
     """High-level share as the charts print it: summed largest-remainder percents."""
     pct = row_percents(row)
     return f"{sum(pct[lvl] for lvl in HIGH)}{NBSP}%"
+
+
+def _guia1_percents(g: Guia1) -> list[int]:
+    """(none, event, positive) percents, rounded as the Guía I chart prints them."""
+    return largest_remainder([g.none, g.event, g.positive])
+
+
+def guia1_shares(g: Guia1) -> tuple[str, str]:
+    """An área's Guía I row: the share without an ATS, the share subjected to one."""
+    none, event, _positive = _guia1_percents(g)
+    return f"{none}{NBSP}%", f"{event}{NBSP}%"
+
+
+def guia1_lead(g: Guia1) -> str:
+    """Everyone who lived an ATS, requiring support or not, over all respondents."""
+    cases = g.event + g.positive
+    _none, event, positive = _guia1_percents(g)
+    were = "caso fue positivo" if cases == 1 else "casos fueron positivos"
+    return (
+        f"Del total de encuestas aplicadas, {cases} {were} para Acontecimiento "
+        f"Traumático Severo, lo que representa el {event + positive}{NBSP}%."
+    )
 
 
 @dataclass(frozen=True)

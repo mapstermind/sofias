@@ -205,16 +205,16 @@ class Guia1:
     @property
     def slices(self) -> tuple[Slice, ...]:
         return (
-            Slice("none", "Sin acontecimiento", self.none, "guia1-none"),
             Slice(
-                "event",
-                "Acontecimiento sin requerir valoración",
-                self.event,
-                "guia1-event",
+                "none",
+                "No se identificó la presencia de un ATS",
+                self.none,
+                "guia1-none",
             ),
+            Slice("event", "Han sido sujetos a un ATS", self.event, "guia1-event"),
             Slice(
                 "positive",
-                "Requiere valoración clínica",
+                "Requieren apoyo psicológico",
                 self.positive,
                 "guia1-positive",
             ),
@@ -636,7 +636,6 @@ class AreaResults:
     area_id: int | None
     label: str
     n: int
-    categorias: tuple[DistributionRow, ...] = ()
     guia1: Guia1 | None = None
 
 
@@ -657,40 +656,20 @@ def _guia1(scores) -> Guia1:
 
 def _areas(assignment, scores, participation) -> tuple[AreaResults, ...]:
     company = assignment.company
-    categorias, _dominios, _items, _total = _structure(assignment.variant)
     by_area = defaultdict(list)
     for score in scores:
         area = _area_of(_profile(score), company)
         by_area[area.pk if area else None].append(score)
-    cat_ndrs = defaultdict(list)  # (submission_score_id, key) -> ndr
-    for score_id, key, ndr in GroupScore.objects.filter(
-        submission_score_id__in=[s.pk for s in scores], level=c.LEVEL_CATEGORIA
-    ).values_list("submission_score_id", "key", "ndr"):
-        cat_ndrs[(score_id, key)].append(ndr)
-
-    rows = []
-    for p in participation:
-        area_scores = by_area.get(p.area_id, [])
-        if not area_scores:
-            continue
-        ids = [s.pk for s in area_scores]
-        rows.append(
-            AreaResults(
-                area_id=p.area_id,
-                label=p.label,
-                n=len(area_scores),
-                categorias=tuple(
-                    _distribution(
-                        cat,
-                        cfg.group_label(cat),
-                        [n for i in ids for n in cat_ndrs[(i, cat)]],
-                    )
-                    for cat in categorias
-                ),
-                guia1=_guia1(area_scores),
-            )
+    return tuple(
+        AreaResults(
+            area_id=p.area_id,
+            label=p.label,
+            n=len(by_area[p.area_id]),
+            guia1=_guia1(by_area[p.area_id]),
         )
-    return tuple(rows)
+        for p in participation
+        if by_area.get(p.area_id)
+    )
 
 
 def report_results(assignment) -> ReportResults:
@@ -701,9 +680,7 @@ def report_results(assignment) -> ReportResults:
         .select_related(f"{_PROFILE}area")
         .order_by("pk")
     )
-    registered = UserProfile.objects.filter(
-        company=assignment.company, is_activated=True
-    ).count()
+    registered = UserProfile.objects.filter(company=assignment.company).count()
     return ReportResults(
         results=results,
         registered=registered,

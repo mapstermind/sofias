@@ -35,25 +35,45 @@ def test_a_finding_is_a_lead_and_a_list(scored_assignment):
     assert "Alto o Muy alto</li>" in final.replace("\n", "").replace("  ", "")
 
 
-def test_participation_rows_follow_the_dashboard(scored_assignment):
+def test_participation_lists_only_who_responded_per_area(scored_assignment):
     section = _slice(
         _html(Report(assignment=scored_assignment)), "resultadosparticipacion"
     )
-    assert "<table" not in section
-    rows = section.split("report-legend")[0].split('class="report-area-row"')[1:]
-    assert len(rows) == 3  # Operaciones, Ventas, Sin área
-    for r in rows:
-        assert "respondieron" in r or "respondió" in r
-        assert "<svg" in r  # the stacked bar
-        assert r.count("report-swatch--") == 5  # one percent per level
-        assert 'class="report-area-risk"' in r
-    assert "level_columns" not in section and "h-8" not in section
+    assert "<table" in section
+    assert ">Respondieron</th>" in section
+    body = section.split("<tbody>")[1]
+    assert body.count("<tr>") == 3  # Operaciones, Ventas, Sin área
+    for label, n in (("Operaciones", 6), ("Ventas", 5), ("Sin área", 1)):
+        assert f'<th scope="row">{label}</th>' in body
+        assert f">{n}</td>" in body
+    for absent in ("<svg", "report-swatch", "report-legend", "Registrados:"):
+        assert absent not in section, absent
 
 
-def test_per_area_section_has_no_final_score_table(scored_assignment):
+def test_per_area_results_list_only_areas_at_medio_or_above(scored_assignment):
     section = _slice(_html(Report(assignment=scored_assignment)), "resultadosarea")
-    assert "<table" not in section
-    assert "Calificación final" not in section
+    # Operaciones is Alto; Ventas (Bajo) and Sin área (Nulo) are left out.
+    rows = section.split("report-legend")[0].split('class="report-area-row"')[1:]
+    assert len(rows) == 1
+    assert "Operaciones" in rows[0]
+    assert "Ventas" not in section and "Sin área" not in section
+    assert "<svg" in rows[0]  # the stacked bar of the calificación final
+    assert rows[0].count("report-swatch--") == 5
+    assert 'class="report-area-risk"' in rows[0]
+    assert "respondi" not in section
+    assert "Calificación final, en Alto o Muy alto a la derecha." in section
+    assert 'class="report-legend"' in section
+    assert "report-group-label" not in section  # no per-área categoría charts
+
+
+def test_per_area_results_empty_state(company, nom035_survey, make_area):
+    from apps.nom035.tests.factories import make_assignment, make_score
+
+    assignment = make_assignment(company, nom035_survey)
+    make_score(assignment, final_ndr=c.NDR_BAJO)
+    section = _slice(_html(Report(assignment=assignment)), "resultadosarea")
+    assert "Ninguna área presenta niveles de riesgo Medio, Alto o Muy alto." in section
+    assert "report-area-row" not in section
 
 
 def test_dominios_are_always_expanded(scored_assignment):
@@ -83,21 +103,6 @@ def test_the_report_has_no_dimension_section(scored_assignment):
 
 def _slice(html, key):
     return html.split(f'id="sec-{key}"')[1].split("</section>")[0]
-
-
-def test_area_sections_show_every_group(scored_assignment):
-    html = _html(Report(assignment=scored_assignment))
-    area = _slice(html, "resultadosarea")
-    assert "Operaciones" in area and "Ventas" in area and "Sin área" in area
-    assert SMALL_GROUP_NOTICE not in html
-    for label in ("Operaciones", "Ventas", "Sin área"):
-        assert f'<h4 class="report-h4">{label}</h4>' in area
-
-
-def test_per_area_sections_close_with_the_ndr_legend(scored_assignment):
-    html = _html(Report(assignment=scored_assignment))
-    for key in ("resultadosparticipacion", "resultadosarea"):
-        assert 'class="report-legend"' in _slice(html, key)
 
 
 def test_empty_assignment_shows_empty_states(company, nom035_survey):
@@ -156,3 +161,76 @@ def test_the_final_score_is_named_once(scored_assignment):
     html = _html(Report(assignment=scored_assignment))
     section = _slice(html, "resultadosfinal")
     assert section.count("Calificación final") == 1
+
+
+def test_perfil_is_titled_by_who_responded(scored_assignment):
+    html = _html(Report(assignment=scored_assignment))
+    assert "Características de quienes respondieron" in html
+    assert "Perfil de quienes respondieron" not in html
+
+
+@pytest.fixture
+def guia1_assignment(company, nom035_survey, make_user_with_profile, make_area):
+    """Operaciones: 2 none, 1 event, 1 positive. Ventas: 1 none."""
+    from apps.nom035.tests.factories import make_assignment, make_score
+
+    assignment = make_assignment(company, nom035_survey)
+    ops = make_area(company, name="Operaciones")
+    ventas = make_area(company, name="Ventas")
+    for i, (event, positive) in enumerate(
+        [(False, False), (False, False), (True, False), (True, True)]
+    ):
+        user = make_user_with_profile(email=f"o{i}@x.mx", company=company, area=ops)
+        make_score(assignment, user, guia1_event=event, guia1_positive=positive)
+    make_score(
+        assignment,
+        make_user_with_profile(email="v@x.mx", company=company, area=ventas),
+    )
+    return assignment
+
+
+def test_guia1_section_leads_with_the_ats_cases(guia1_assignment):
+    section = _slice(_html(Report(assignment=guia1_assignment)), "resultadosguia1")
+    lead = section.index(
+        "Del total de encuestas aplicadas, 2 casos fueron positivos para "
+        "Acontecimiento Traumático Severo, lo que representa el 40\u00a0%."
+    )
+    chart = section.index("<svg")
+    intro = section.index(
+        "Sobre el total de encuestas aplicadas (5), se obtuvieron los siguientes "
+        "resultados:"
+    )
+    assert lead < chart < intro < section.index("<table")
+
+
+def test_guia1_section_uses_the_new_labels(guia1_assignment):
+    section = _slice(_html(Report(assignment=guia1_assignment)), "resultadosguia1")
+    for label in (
+        "No se identificó la presencia de un ATS",
+        "Han sido sujetos a un ATS",
+        "Requieren apoyo psicológico",
+    ):
+        assert label in section
+    assert "valoración clínica" not in section
+    assert "Sin acontecimiento" not in section
+
+
+def test_guia1_table_gives_shares_and_the_count_needing_support(guia1_assignment):
+    section = _slice(_html(Report(assignment=guia1_assignment)), "resultadosguia1")
+    head = section.split("<thead>")[1].split("</thead>")[0]
+    assert [h.split(">")[-1] for h in head.split("</th>")[:-1]] == [
+        "Área",
+        "Sin presencia de un ATS",
+        "Sujetos a un ATS",
+        "Requieren apoyo psicológico",
+    ]
+    body = section.split("<tbody>")[1]
+    ops = body.split('<th scope="row">Operaciones</th>')[1].split("</tr>")[0]
+    cells = [c.split(">")[-1] for c in ops.split("</td>")[:-1]]
+    assert cells == ["50\u00a0%", "25\u00a0%", "1"]
+    ventas = body.split('<th scope="row">Ventas</th>')[1].split("</tr>")[0]
+    assert [c.split(">")[-1] for c in ventas.split("</td>")[:-1]] == [
+        "100\u00a0%",
+        "0\u00a0%",
+        "0",
+    ]
