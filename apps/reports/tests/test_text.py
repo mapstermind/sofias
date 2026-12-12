@@ -36,7 +36,8 @@ def test_final_finding():
     assert text.final_finding(r) == text.Finding(
         lead="Nivel de riesgo de los 250 colaboradores evaluados:",
         rows=(
-            (f"76{NB}%", "Nulo o Bajo"),
+            (f"48{NB}%", "Nulo"),
+            (f"28{NB}%", "Bajo"),
             (f"14{NB}%", "Medio"),
             (f"10{NB}%", "Alto o Muy alto"),
         ),
@@ -46,7 +47,7 @@ def test_final_finding():
 def test_final_finding_one_person():
     finding = text.final_finding(row("final", {c.NDR_BAJO: 1}))
     assert finding.lead == "Nivel de riesgo de 1 colaborador evaluado:"
-    assert finding.rows[0] == (f"100{NB}%", "Nulo o Bajo")
+    assert finding.rows[:2] == ((f"0{NB}%", "Nulo"), (f"100{NB}%", "Bajo"))
 
 
 def test_categoria_finding_single_leader():

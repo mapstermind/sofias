@@ -354,7 +354,11 @@ REGISTRY = (
     Section("datos", "Datos del centro de trabajo", _T + "_datos.html"),
     Section("objetivo", "Objetivo", _T + "_objetivo.html", _objetivo),
     Section(
-        "actividades", "Principales actividades", _T + "_actividades.html", _actividades
+        "actividades",
+        "Principales actividades",
+        _T + "_actividades.html",
+        _actividades,
+        break_before=True,
     ),
     Section(
         "poblacion", "Selección de la población", _T + "_poblacion.html", _poblacion

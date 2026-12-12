@@ -59,3 +59,26 @@ snapshot paragraph on per-área figures; the Objetivo open question.
 - [ ] Check the screen at 360px (human, in the browser)
 - [x] Docs: rewrite `nom-035-report.md` in present tense; update `apps/reports/CLAUDE.md`, `reporte-nom035-estructura.md`
   and the Guía I wording in the other platform docs and the glossary
+
+## What changes — round 2
+
+- **2. Objetivo:** paragraphs 2–4 are indented as a whole, not just their first line.
+- **PDF:** *Principales actividades* starts a new page, so Datos and Objetivo share a page.
+- **5.3:** the finding splits Nulo and Bajo, giving four rows: Nulo, Bajo, Medio, Alto o Muy alto. No other place in
+  the platform joins Nulo and Bajo.
+- **5.6:** an opening sentence says only áreas with someone at Medio, Alto or Muy alto are listed.
+- **Dashboard Participación** counts the whole roster (`Results.registered`), labelled *Registrados*, like the report's
+  section 4. People who have not activated have no área, sexo or date of birth, so they count only in the unfiltered
+  total. Per-área *N* is unchanged in practice.
+- **SME notes:** questions 1 and 2 are answered yes; question 6 (5.3) is removed.
+
+**Live doc sections made wrong:**
+- `nom-035-results-dashboard.md`: Participación, *Por área* counting, queries.
+- `nom-035-report.md`: Objetivo, findings, PDF page breaks, 5.6.
+
+## Tasks — round 2
+
+- [x] Tests: finding rows, 5.6 sentence, indent rule, page breaks, `Results.registered`, participation card and copy
+- [x] Implement; `ruff`, full `pytest`; render the PDF
+- [ ] Check the dashboard's Participación card and the report at 360px (human, in the browser)
+- [x] Docs: dashboard and report feature docs, `reporte-nom035-estructura.md`, SME notes

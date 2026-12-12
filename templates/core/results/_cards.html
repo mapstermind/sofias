@@ -11,15 +11,15 @@ The second row: participation, Guía I and who answered. None of it changes with
       {% if participation_card.percent is not None %}<span class="text-2xl font-medium text-neutral-900 tabular-nums">{{ participation_card.percent }} %</span>{% endif %}
     </div>
     <dl class="mt-4 grid grid-cols-3 gap-2">
-      <div class="border-l border-neutral-300 pl-2.5"><dt class="text-sm text-neutral-500">Cuentas activadas</dt><dd class="mt-1 text-2xl font-medium tabular-nums">{{ participation_card.registered }}</dd></div>
+      <div class="border-l border-neutral-300 pl-2.5"><dt class="text-sm text-neutral-500">Registrados</dt><dd class="mt-1 text-2xl font-medium tabular-nums">{{ participation_card.registered }}</dd></div>
       <div class="border-l-2 border-primary-600 pl-2.5"><dt class="text-sm text-neutral-500">Respondieron</dt><dd class="mt-1 text-2xl font-medium tabular-nums">{{ participation_card.responded }}</dd></div>
       <div class="border-l border-neutral-300 pl-2.5"><dt class="text-sm text-neutral-500">Pendientes</dt><dd class="mt-1 text-2xl font-medium tabular-nums">{{ participation_card.pending }}</dd></div>
     </dl>
     {% if participation_card.ticks %}
-      <div class="mt-5 flex h-11 items-end justify-between" role="img" aria-label="{{ participation_card.responded }} de {{ participation_card.registered }} cuentas activadas respondieron">
+      <div class="mt-5 flex h-11 items-end justify-between" role="img" aria-label="{{ participation_card.responded }} de {{ participation_card.registered }} personas registradas respondieron">
         {% for on in participation_card.ticks %}<span class="w-[3px] rounded-full {% if on %}h-11 bg-primary-600{% else %}h-7 bg-neutral-300{% endif %}"></span>{% endfor %}
       </div>
-      <p class="mt-2 text-sm text-neutral-500">Cada marca equivale a {{ participation_card.per_tick }} cuenta{{ participation_card.per_tick|pluralize }} activada{{ participation_card.per_tick|pluralize }}.</p>
+      <p class="mt-2 text-sm text-neutral-500">Cada marca equivale a {{ participation_card.per_tick }} persona{{ participation_card.per_tick|pluralize }} registrada{{ participation_card.per_tick|pluralize }}.</p>
     {% endif %}
   </section>
 

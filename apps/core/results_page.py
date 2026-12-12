@@ -131,7 +131,7 @@ def area_rows(results, ver: str) -> list[AreaRow]:
 
 
 def participation_card(results) -> dict:
-    registered = sum(r.registered or 0 for r in results.participation)
+    registered = results.registered
     responded = results.size
     per_tick = max(1, ceil(registered / MAX_TICKS))
     ticks = ceil(registered / per_tick) if registered else 0

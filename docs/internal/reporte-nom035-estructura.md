@@ -68,7 +68,8 @@ sin capturar se imprime como «—».
 Texto fijo de cuatro párrafos: la evaluación de los factores de riesgo
 psicosocial conforme a la NOM-035-STPS-2018, su finalidad, el uso de los
 resultados y la aclaración de que no es una evaluación psicológica individual
-ni un diagnóstico. Los párrafos a partir del segundo llevan sangría.
+ni un diagnóstico. Los párrafos a partir del segundo llevan sangría completa
+(todo el párrafo, no solo la primera línea).
 
 ### 3. Principales actividades
 
@@ -104,7 +105,7 @@ Tabla con cada área y cuántas personas respondieron. No muestra resultados.
 
 #### 5.3 Calificación final
 
-- Hallazgo generado: porcentaje de colaboradores en *Nulo o Bajo*, *Medio* y
+- Hallazgo generado: porcentaje de colaboradores en *Nulo*, *Bajo*, *Medio* y
   *Alto o Muy alto*.
 - Gráfica de distribución por nivel de riesgo.
 
@@ -127,10 +128,10 @@ Tabla con cada área y cuántas personas respondieron. No muestra resultados.
 
 #### 5.6 Resultados por área
 
-Solo las áreas en las que al menos una persona obtuvo una calificación final
-Medio, Alto o Muy alto. Para cada una: barra de la calificación final por nivel
-de riesgo, porcentaje de cada nivel y porcentaje en Alto o Muy alto. Si ninguna
-área cumple, lo indica.
+Un texto aclara que solo se listan las áreas en las que al menos una persona
+obtuvo una calificación final Medio, Alto o Muy alto. Para cada una: barra de la
+calificación final por nivel de riesgo, porcentaje de cada nivel y porcentaje en
+Alto o Muy alto. Si ninguna área cumple, lo indica.
 
 #### 5.7 Guía I
 
@@ -181,7 +182,7 @@ Texto libre. Si no se capturó, dice *Sin conclusiones registradas*.
 - Después de la portada, cada página lleva el nombre de la empresa arriba y
   *Página X de Y* abajo.
 - Los borradores llevan la marca de agua **BORRADOR**.
-- Empiezan en página nueva: Contenido, sección 1, sección 5, las subsecciones
+- Empiezan en página nueva: Contenido, sección 1, sección 3, sección 5, las subsecciones
   5.4, 5.5, 5.6 y 5.7, y las secciones 6 a 10. Dentro de 5.5, cada grupo de
   categoría después del primero también empieza en página nueva.
 

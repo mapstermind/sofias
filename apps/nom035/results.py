@@ -254,7 +254,7 @@ def _participation(assignment, query, scores, today, *, group_suppressed, suppre
     company = assignment.company
     registered = dict(
         narrow(
-            UserProfile.objects.filter(company=company, is_activated=True),
+            UserProfile.objects.filter(company=company),
             query,
             today,
             prefix="",
@@ -322,7 +322,7 @@ def _participation(assignment, query, scores, today, *, group_suppressed, suppre
             else {},
         )
 
-    return tuple(row(*entry) for entry in entries)
+    return tuple(row(*entry) for entry in entries), sum(registered.values())
 
 
 def _hide_until_safe(entries, by_area, visible):
@@ -472,6 +472,9 @@ class Results:
     whole_size: int
     filtered: bool
     suppressed: bool
+    # Everyone on the roster the query reaches; unactivated people carry no
+    # área, sex or date of birth, so any of those filters leaves them out.
+    registered: int = 0
     sex: tuple[Slice, ...] = ()
     age: tuple[Slice, ...] = ()
     participation: tuple = ()
@@ -578,7 +581,7 @@ def results_for(assignment, query, *, suppress_small_groups: bool) -> Results:
     else:
         dobs = [p.date_of_birth if p else None for p in profiles]
 
-    participation = _participation(
+    participation, registered = _participation(
         assignment,
         query,
         scores,
@@ -610,6 +613,7 @@ def results_for(assignment, query, *, suppress_small_groups: bool) -> Results:
         whole_size=whole_size,
         filtered=filtered,
         suppressed=suppressed,
+        registered=registered,
         sex=_sex_slices(sexes),
         age=_age_slices(dobs, today),
         participation=participation,
@@ -680,10 +684,9 @@ def report_results(assignment) -> ReportResults:
         .select_related(f"{_PROFILE}area")
         .order_by("pk")
     )
-    registered = UserProfile.objects.filter(company=assignment.company).count()
     return ReportResults(
         results=results,
-        registered=registered,
+        registered=results.registered,
         areas=_areas(assignment, scores, results.participation),
     )
 

@@ -31,7 +31,7 @@ def test_a_finding_is_a_lead_and_a_list(scored_assignment):
     lead = final.index('class="report-finding-lead"')
     items = final.index('class="report-finding-list"')
     assert lead < items
-    assert final.count('class="report-finding-share"') == 3
+    assert final.count('class="report-finding-share"') == 4
     assert "Alto o Muy alto</li>" in final.replace("\n", "").replace("  ", "")
 
 
@@ -62,6 +62,10 @@ def test_per_area_results_list_only_areas_at_medio_or_above(scored_assignment):
     assert 'class="report-area-risk"' in rows[0]
     assert "respondi" not in section
     assert "Calificación final, en Alto o Muy alto a la derecha." in section
+    assert (
+        "Solo se listan las áreas en las que al menos una persona obtuvo un nivel "
+        "de riesgo Medio, Alto o Muy alto."
+    ) in section
     assert 'class="report-legend"' in section
     assert "report-group-label" not in section  # no per-área categoría charts
 

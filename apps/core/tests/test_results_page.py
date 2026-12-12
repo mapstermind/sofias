@@ -76,6 +76,14 @@ def test_participation_card_has_one_mark_per_few_accounts(results):
     assert len(card["ticks"]) == 6 and all(card["ticks"])
 
 
+def test_participation_card_counts_everyone_registered(results, make_user_with_profile):
+    from dataclasses import replace
+
+    card = results_page.participation_card(replace(results, registered=10))
+    assert (card["registered"], card["responded"], card["pending"]) == (10, 6, 4)
+    assert card["percent"] == 60
+
+
 def test_sex_card_percents_sum_to_100(results):
     card = results_page.sex_card(results)
     assert sum(item["percent"] for item in card) in (0, 100)

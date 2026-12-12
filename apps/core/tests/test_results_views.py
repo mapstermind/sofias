@@ -263,6 +263,17 @@ def test_the_page_sections_are_headings_in_sentence_case(
     assert ">Quienes respondieron</h2>" in html
 
 
+def test_the_participation_card_counts_registered_people(
+    client, setup, make_user_with_profile
+):
+    html = _results_page(client, setup, make_user_with_profile)
+    card = html[
+        html.index('id="participacion-titulo"') : html.index('id="guia1-titulo"')
+    ]
+    assert "Registrados</dt>" in card
+    assert "cuenta" not in card and "activad" not in card
+
+
 def test_the_guia1_card_speaks_of_apoyo_psicologico(
     client, setup, make_user_with_profile
 ):

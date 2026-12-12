@@ -137,8 +137,8 @@ from data, **A** = written by the Administrador, **F** = fixed text.
    trabajo, actividad principal; a blank fact prints *—*.
 2. **Objetivo** (F) — four paragraphs: the evaluation's aim under the norm,
    what it determines, what the results are for, and that it is no individual
-   psychological evaluation or diagnosis. Every paragraph after the first has
-   its first line indented (`report-indent`).
+   psychological evaluation or diagnosis. Every paragraph after the first is
+   set in from the left margin as a whole (`report-indent`).
 3. **Principales actividades** (A) — followed, when any headcount is filled, by
    *Número de trabajadores*: the filled modalities and their total, labelled as
    the figures the company reported.
@@ -169,8 +169,10 @@ from data, **A** = written by the Administrador, **F** = fixed text.
       calificación final is Medio, Alto or Muy alto, as the results dashboard's
       *Por área* draws them: the área's name, a bar of the calificación final
       split by level with the five level percents beneath, and the share in
-      Alto o Muy alto on the right, under the caption *Calificación final, en
-      Alto o Muy alto a la derecha.* and the level legend. When no área
+      Alto o Muy alto on the right. A sentence opens the section — *Solo se
+      listan las áreas en las que al menos una persona obtuvo un nivel de riesgo
+      Medio, Alto o Muy alto.* — then the caption *Calificación final, en Alto o
+      Muy alto a la derecha.*, the rows and the level legend. When no área
       qualifies it says *Ninguna área presenta niveles de riesgo Medio, Alto o
       Muy alto.*
    7. *Guía I* — a lead sentence giving how many respondents lived a severe
@@ -202,8 +204,8 @@ Each results section that has no scored questionnaire prints *Aún no hay cuesti
 
 Counting follows the results dashboard (*Who is counted*): respondents are the
 assignment's scored questionnaires; *registrados* are every colaborador profile
-of the company, activated or not — the results dashboard counts activated
-accounts instead, so the two participation percents differ; age is
+of the company, activated or not, as on the results dashboard's Participación
+card; age is
 computed on the day the data is built and frozen with the snapshot.
 Distributions and percent rounding (largest remainder) are the dashboard's.
 
@@ -217,7 +219,7 @@ chart beside it prints. Ranking and ties are decided on the exact fractions.
 
 - **Calificación final** (`final_finding`) — *"Nivel de riesgo de los N
   colaboradores evaluados:"* (*"de 1 colaborador evaluado"* for a single
-  worker), then three rows: Nulo o Bajo, Medio, Alto o Muy alto.
+  worker), then four rows: Nulo, Bajo, Medio, Alto o Muy alto.
 - **Categoría** (`categoria_finding`) — *"La categoría con mayor proporción de
   trabajadores en niveles Alto o Muy alto es:"*, then the categoría and its
   share. Tied categorías are each a row with their own share, under *"Las
@@ -372,8 +374,9 @@ Paged media (`report-print.css`):
   leaders and page numbers from `target-counter()`;
 - a new page after the portada and after the table of contents;
 - a new page for every section whose registry entry sets `break_before`:
-  *Resultados*, 5.4 to 5.7, and every numbered section from *Criterios de
-  acción* to *Anexo*;
+  *Principales actividades*, *Resultados*, 5.4 to 5.7, and every numbered
+  section from *Criterios de acción* to *Anexo* — so *Datos del centro de
+  trabajo* and *Objetivo* share a page;
 - inside 5.5, each categoría's dominios are a `report-page-group`, and every
   group after the first starts a new page, so the first follows its section
   heading; 5.4's categorías follow one another;

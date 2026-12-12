@@ -5,6 +5,7 @@
 {% elif not c.rows %}
   <p class="report-small">Ninguna área presenta niveles de riesgo Medio, Alto o Muy alto.</p>
 {% else %}
+  <p class="report-prose">Solo se listan las áreas en las que al menos una persona obtuvo un nivel de riesgo Medio, Alto o Muy alto.</p>
   <p class="report-small">Calificación final, en Alto o Muy alto a la derecha.</p>
   <ul class="report-areas">
     {% for r in c.rows %}{% with row=r.row %}

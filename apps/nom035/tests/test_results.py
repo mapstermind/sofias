@@ -338,6 +338,30 @@ def test_participation_rows(people, make_user_with_profile):
     assert rows["Operaciones"].registered == 6
 
 
+def test_registered_counts_everyone_on_the_roster_when_unfiltered(
+    people, make_user_with_profile
+):
+    # Not yet activated: no área, sex or date of birth on file.
+    make_user_with_profile(
+        email="pending@x.mx", company=people["company"], is_activated=False
+    )
+    results = results_for(
+        people["assignment"], ResultsQuery(), suppress_small_groups=False
+    )
+    assert results.registered == 9
+    rows = {r.label: r for r in results.participation}
+    assert (rows["Operaciones"].registered, rows["Ventas"].registered) == (6, 2)
+
+
+def test_registered_counts_only_who_matches_a_filter(people, make_user_with_profile):
+    make_user_with_profile(
+        email="pending@x.mx", company=people["company"], is_activated=False
+    )
+    query = ResultsQuery(sex="female", sex_slug="femenino")
+    results = results_for(people["assignment"], query, suppress_small_groups=False)
+    assert results.registered == 4
+
+
 def test_participation_area_rows_follow_the_small_group_rule(people):
     locked = results_for(
         people["assignment"], ResultsQuery(), suppress_small_groups=True

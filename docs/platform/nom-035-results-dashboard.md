@@ -227,10 +227,12 @@ dominio ramp, under a *Dominios* legend. A dominio whose whole conditional block
 was skipped has no `GroupScore` row, so its *n* can be lower than the
 categoría's.
 
-**Participación.** *Cuentas activadas* (activated members in the group's
-filtered scope), *Respondieron* (the group's scored questionnaires),
-*Pendientes*, the overall percent and a row of marks, one per *k* accounts so
-the row never exceeds 45 marks.
+**Participación.** *Registrados* (the colaboradores on the roster in the
+group's filtered scope, activated or not), *Respondieron* (the group's scored
+questionnaires), *Pendientes*, the overall percent and a row of marks, one per
+*k* registered people so the row never exceeds 45 marks. Someone who has not
+activated has no área, sexo or date of birth yet, so they count only while no
+área, sexo, edad or localidad filter is set.
 
 **Guía I.** A headline count — *"4 colaboradores requieren apoyo
 psicológico"* — over a bar of three outcomes with a legend giving each outcome's
@@ -261,11 +263,12 @@ filter. A row with no respondents shows "—"; a suppressed row keeps its
 headcounts and shows the small-group message. A company with no áreas shows
 *"Esta empresa aún no tiene áreas."*
 
-*Cuentas activadas* counts **activated** members of the company in that área
-(only activated members carry área, sexo and date of birth); the sexo, edad and
-localidad filters apply to it and to *Respondieron*, and the área filter limits
-which rows appear. "Sin área" has no *N* since activation always assigns an
-área.
+*N* counts the colaboradores on the roster in that área. Área, sexo and date of
+birth are given at activation, so in practice *N* holds activated members, and
+the áreas' *N* can add up to less than the Participación card's *Registrados*,
+which also counts who has not activated. The sexo, edad and localidad filters
+apply to *N* and to *Respondieron*, and the área filter limits which rows
+appear. "Sin área" has no *N* since activation always assigns an área.
 
 Every number on the page is printed as text, and the charts hold nothing a
 screen reader or a phone cannot reach: each stem and each age column is a
@@ -317,8 +320,7 @@ applies at two levels, and área rows carry one more rule on top:
   `MIN_GROUP_SIZE` respondents or no visible row with respondents remains. A row
   with no respondents is never hidden and never counts toward that total.
 
-A suppressed participation row keeps its headcounts (Cuentas activadas,
-Respondieron) and shows no NDR distribution, final or per categoría.
+A suppressed participation row keeps its headcounts (*N*, Respondieron) and shows no NDR distribution, final or per categoría.
 
 A group of zero questionnaires shows, for every viewer and in place of the
 whole body (the strip stays), *"Ningún cuestionario coincide con los
@@ -478,8 +480,8 @@ picks the main box and the column for a `ver`; `area_rows`, `participation_card`
 
 It issues a fixed number of queries, independent of the number of respondents:
 the assignment's scored count, the group's `SubmissionScore` rows with the
-respondent's profile, área and localidad joined, one count of activated members
-per área, the company's áreas, and one query over the group's `GroupScore` rows
+respondent's profile, área and localidad joined, one count of the roster per
+área, the company's áreas, and one query over the group's `GroupScore` rows
 at categoría and dominio level (skipped when the group is empty or suppressed),
 and one over the visible áreas' `GroupScore` rows at categoría level for their
 per-categoría distributions. A sex or edad filter adds one query each, since

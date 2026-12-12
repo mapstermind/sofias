@@ -134,6 +134,16 @@ def test_objetivo_prints_the_fixed_text_with_indented_paragraphs(report):
     assert objetivo.count('class="report-indent"') == 3
 
 
+def test_objetivo_paragraphs_are_indented_whole():
+    from pathlib import Path
+
+    from django.conf import settings
+
+    css = (Path(settings.BASE_DIR) / "static/css/report.css").read_text()
+    rule = css.split(".report-prose .report-indent {")[1].split("}")[0]
+    assert "margin-left" in rule and "text-indent" not in rule
+
+
 def test_poblacion_omits_the_period_without_answer_dates(company, nom035_survey):
     from apps.nom035.tests.factories import make_assignment, make_score
 

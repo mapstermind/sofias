@@ -84,9 +84,9 @@
   margin: 0 0 0.75rem;
 }
 
-/* A paragraph that continues a formal text: first line indented. */
+/* A paragraph set in from the margin as a whole (the Objetivo's body). */
 .report-prose .report-indent {
-  text-indent: 2.5em;
+  margin-left: 2.5em;
 }
 
 /* A finding: the lead line, then one row per (share, name) with the shares

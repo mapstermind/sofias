@@ -13,7 +13,6 @@ from apps.reports.snapshot import ReportData
 
 NBSP = " "
 HIGH = (c.NDR_ALTO, c.NDR_MUY_ALTO)
-LOW = (c.NDR_NULO, c.NDR_BAJO)
 RECOMMENDED = (c.NDR_MEDIO, c.NDR_ALTO, c.NDR_MUY_ALTO)
 
 
@@ -73,7 +72,8 @@ def final_finding(row: DistributionRow) -> Finding:
         rows=tuple(
             (f"{sum(pct[lvl] for lvl in levels)}{NBSP}%", label)
             for levels, label in (
-                (LOW, "Nulo o Bajo"),
+                ((c.NDR_NULO,), "Nulo"),
+                ((c.NDR_BAJO,), "Bajo"),
                 ((c.NDR_MEDIO,), "Medio"),
                 (HIGH, "Alto o Muy alto"),
             )
