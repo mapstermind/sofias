@@ -135,22 +135,24 @@ from data, **A** = written by the Administrador, **F** = fixed text.
 
 1. **Datos del centro de trabajo** (G) — razón social, domicilio, RFC, centro de
    trabajo, actividad principal; a blank fact prints *—*.
-2. **Objetivo** (F) — placeholder text until the expert supplies it.
+2. **Objetivo** (F) — four paragraphs: the evaluation's aim under the norm,
+   what it determines, what the results are for, and that it is no individual
+   psychological evaluation or diagnosis. Every paragraph after the first is
+   set in from the left margin as a whole (`report-indent`).
 3. **Principales actividades** (A) — followed, when any headcount is filled, by
    *Número de trabajadores*: the filled modalities and their total, labelled as
    the figures the company reported.
 4. **Selección de la población** (G) — the guías applied (Guía I with Guía II
-   for `small`, Guía III for `large`), the application period, activated
-   members registered, questionnaires answered and the participation percent.
+   for `small`, Guía III for `large`), the application period, then on their
+   own lines *Trabajadores registrados* and *Cuestionarios respondidos* with the
+   participation percent.
    The period is the span of the scored questionnaires' completion dates
    (`period_span`) and is printed only when there is one. It makes no claim
    about who was invited.
 5. **Resultados**
-   1. *Perfil de quienes respondieron* — sex and age band.
-   2. *Participación por área* — one row per área, as the results dashboard's
-      *Por área* draws it: the área's name with *N de M respondieron* below,
-      a bar of the final score split by level with the five level percents
-      beneath, and the share in Alto o Muy alto on the right.
+   1. *Características de quienes respondieron* — sex and age band.
+   2. *Participación por área* — a table of each área and how many of its
+      workers responded. It shows no result: those follow from 5.3 on.
    3. *Calificación final* — distribution by level.
    4. *Resultados por categoría* — distribution by level per categoría.
    5. *Resultados por dominio* — per dominio, grouped under its categoría: its
@@ -163,10 +165,24 @@ from data, **A** = written by the Administrador, **F** = fixed text.
    Each subject is named once: the section's heading, a categoría's `h4` or a
    dominio's label. Its blocks are captioned by what they show,
    *Recomendaciones* and *Distribución por nivel* (`report-caption`).
-   6. *Resultados por área* — each área's categoría distributions.
-   7. *Guía I* — the company's three outcomes (sin acontecimiento /
-      acontecimiento sin requerir valoración / requiere valoración clínica),
-      then the same counts per área.
+   6. *Resultados por área* — the áreas where at least one worker's
+      calificación final is Medio, Alto or Muy alto, as the results dashboard's
+      *Por área* draws them: the área's name, a bar of the calificación final
+      split by level with the five level percents beneath, and the share in
+      Alto o Muy alto on the right. A sentence opens the section — *Solo se
+      listan las áreas en las que al menos una persona obtuvo un nivel de riesgo
+      Medio, Alto o Muy alto.* — then the caption *Calificación final, en Alto o
+      Muy alto a la derecha.*, the rows and the level legend. When no área
+      qualifies it says *Ninguna área presenta niveles de riesgo Medio, Alto o
+      Muy alto.*
+   7. *Guía I* — a lead sentence giving how many respondents lived a severe
+      traumatic event (*ATS*: event, requiring support or not) and their share;
+      the company's three outcomes (*No se identificó la presencia de un ATS* /
+      *Han sido sujetos a un ATS* / *Requieren apoyo psicológico*); then, after
+      *Sobre el total de encuestas aplicadas (n), se obtuvieron los siguientes
+      resultados:*, a table per área with the share without an ATS, the share
+      subjected to one without requiring support, and the number who require
+      psychological support. No names appear.
 6. **Criterios de acción** (F, from `action_text`) — the norm's verbatim action
    criteria, only for the levels that at least one worker reached in the final
    score or in any categoría or dominio.
@@ -187,7 +203,9 @@ from data, **A** = written by the Administrador, **F** = fixed text.
 Each results section that has no scored questionnaire prints *Aún no hay cuestionarios valorados en esta encuesta.*
 
 Counting follows the results dashboard (*Who is counted*): respondents are the
-assignment's scored questionnaires; *registrados* are activated members; age is
+assignment's scored questionnaires; *registrados* are every colaborador profile
+of the company, activated or not, as on the results dashboard's Participación
+card; age is
 computed on the day the data is built and frozen with the snapshot.
 Distributions and percent rounding (largest remainder) are the dashboard's.
 
@@ -201,7 +219,7 @@ chart beside it prints. Ranking and ties are decided on the exact fractions.
 
 - **Calificación final** (`final_finding`) — *"Nivel de riesgo de los N
   colaboradores evaluados:"* (*"de 1 colaborador evaluado"* for a single
-  worker), then three rows: Nulo o Bajo, Medio, Alto o Muy alto.
+  worker), then four rows: Nulo, Bajo, Medio, Alto o Muy alto.
 - **Categoría** (`categoria_finding`) — *"La categoría con mayor proporción de
   trabajadores en niveles Alto o Muy alto es:"*, then the categoría and its
   share. Tied categorías are each a row with their own share, under *"Las
@@ -237,7 +255,7 @@ The snapshot stores **data**, not rendered output: `ReportData`
 variant and its label, the period label, registered, responded and
 participation, the computation date, the sex and age slices, the participation
 rows, the final and categoría distributions (dominios as their children), the
-área rows and the Guía I counts. `dump` and `load` round-trip exactly, so a draft and a
+área rows with their Guía I counts and the company's Guía I counts. `dump` and `load` round-trip exactly, so a draft and a
 published report render through the same dataclasses. Generated sentences, the
 levels for *Criterios de acción*, the recommendations matrix and fixed text
 render from the snapshot at view time, so a published report's figures never
@@ -249,8 +267,7 @@ snapshot's shape is not migrated; the report is unpublished and published again.
 The report is computed with the whole assignment and shows every área, however
 few workers it has: the small-group rule belongs to the results page, whose
 viewers are company users. It affects per-área content only: the participation
-rows (5.2), the per-área distributions (5.6) and the per-área Guía I counts
-(5.7). Company-wide sections use the whole assignment.
+table (5.2), the área rows (5.6) and the per-área Guía I table (5.7). Company-wide sections use the whole assignment.
 
 ### Visual design
 
@@ -312,20 +329,20 @@ results page's partials, which carry filter, disclosure and fragment logic:
 
 | Section | Components |
 |---|---|
-| 5.1 Perfil | `stacked_bar` (sex), `column_chart` (age), stacked at full width |
-| 5.2 Participación | one row per área: name and counts, `stacked_bar` with the level percents and swatches beneath, the Alto o Muy alto share |
+| 5.1 Características | `stacked_bar` (sex), `column_chart` (age), stacked at full width |
+| 5.2 Participación | table: área, respondieron |
 | 5.3 Calificación final | `level_columns` (lg) |
 | 5.4 Categoría | `level_columns` (md) per categoría |
 | 5.5 Dominio | per dominio under its categoría: each recommendation as a solid dominio-tier badge and the matrix text with a left rule in the dominio tier, then `level_columns` (sm) in the dominio tier; always expanded; a *Dominios* legend |
-| 5.6 Por área | small `level_columns` per categoría under each área |
-| 5.7 Guía I | `stacked_bar` for the company; count table per área |
+| 5.6 Por área | one row per área at Medio or above: name, `stacked_bar` of the calificación final with the level percents and swatches beneath, the Alto o Muy alto share; the NDR legend |
+| 5.7 Guía I | lead sentence, `stacked_bar` for the company, table per área (two shares and a count) |
 | 6 Criterios de acción | NDR badge and text, with a left rule in the level's color |
 | Anexo, Método | numeric tables; threshold header cells carry a bar in each level's color — the dominio table in the dominio tier |
 
 ### On a phone
 
-One column at 360 px. A participation row puts the área's name and counts beside
-its Alto o Muy alto share, with the bar and level percents below. The Guía I
+One column at 360 px. A 5.6 row puts the área's name beside its Alto o Muy alto
+share, with the bar and level percents below. The Guía I
 per-área table becomes stacked rows — one block per área, each value labelled. The two-column
 tables (Datos del centro de trabajo, Número de trabajadores) stay tables: they
 fit at 360 px. Signatories list in one column; the action bar wraps. The PDF
@@ -357,8 +374,9 @@ Paged media (`report-print.css`):
   leaders and page numbers from `target-counter()`;
 - a new page after the portada and after the table of contents;
 - a new page for every section whose registry entry sets `break_before`:
-  *Resultados*, 5.4 to 5.7, and every numbered section from *Criterios de
-  acción* to *Anexo*;
+  *Principales actividades*, *Resultados*, 5.4 to 5.7, and every numbered
+  section from *Criterios de acción* to *Anexo* — so *Datos del centro de
+  trabajo* and *Objetivo* share a page;
 - inside 5.5, each categoría's dominios are a `report-page-group`, and every
   group after the first starts a new page, so the first follows its section
   heading; 5.4's categorías follow one another;
@@ -390,7 +408,7 @@ A WeasyPrint failure surfaces as a logged 500.
 The confidentiality notice (with the company's `name` filled in at render),
 the recommendations matrix (keyed by the engine's dominio keys, covering both
 variants), the glossary, the Ley Federal del Trabajo articles and the Objetivo
-placeholder are constants in `apps/reports/content.py`, transcribed from the
+are constants in `apps/reports/content.py`, transcribed from the
 client's report template (*Ejemplo Reporte Resultados*) and risk-interpretation
 note (*Interpretación de Riesgo*), both kept in the project's shared Drive.
 
@@ -492,9 +510,7 @@ the admin) with Spanish model metadata.
 
 ## Open questions
 
-- The Objetivo text is awaiting the expert; it is one fixed text for every
-  report. Tracked in
-  [`nom-035-valoracion-supuestos.md`](./nom-035-valoracion-supuestos.md).
+- None.
 
 ## Linked ADRs
 

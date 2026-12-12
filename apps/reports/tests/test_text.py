@@ -36,7 +36,8 @@ def test_final_finding():
     assert text.final_finding(r) == text.Finding(
         lead="Nivel de riesgo de los 250 colaboradores evaluados:",
         rows=(
-            (f"76{NB}%", "Nulo o Bajo"),
+            (f"48{NB}%", "Nulo"),
+            (f"28{NB}%", "Bajo"),
             (f"14{NB}%", "Medio"),
             (f"10{NB}%", "Alto o Muy alto"),
         ),
@@ -46,7 +47,7 @@ def test_final_finding():
 def test_final_finding_one_person():
     finding = text.final_finding(row("final", {c.NDR_BAJO: 1}))
     assert finding.lead == "Nivel de riesgo de 1 colaborador evaluado:"
-    assert finding.rows[0] == (f"100{NB}%", "Nulo o Bajo")
+    assert finding.rows[:2] == ((f"0{NB}%", "Nulo"), (f"100{NB}%", "Bajo"))
 
 
 def test_categoria_finding_single_leader():
@@ -181,3 +182,23 @@ def test_dominio_finding_share_is_the_sum_of_largest_remainder_percents():
     pct = dict(zip(c.NDR_ORDER, largest_remainder([n for _l, n in r.counts])))
     assert pct[c.NDR_ALTO] + pct[c.NDR_MUY_ALTO] == 66
     assert text.dominio_finding([r]).rows == ((f"66{NB}%", r.label),)
+
+
+def test_guia1_lead_counts_everyone_who_lived_an_ats():
+    from apps.nom035.results import Guia1
+
+    assert text.guia1_lead(Guia1(none=3, event=1, positive=1)) == (
+        "Del total de encuestas aplicadas, 2 casos fueron positivos para "
+        f"Acontecimiento Traumático Severo, lo que representa el 40{NB}%."
+    )
+    assert text.guia1_lead(Guia1(none=3, event=0, positive=1)).startswith(
+        "Del total de encuestas aplicadas, 1 caso fue positivo para"
+    )
+
+
+def test_guia1_shares_follow_the_chart_rounding():
+    from apps.nom035.results import Guia1
+
+    g = Guia1(none=1, event=1, positive=1)
+    assert text.guia1_shares(g) == (f"34{NB}%", f"33{NB}%")
+    assert text.guia1_lead(g).endswith(f"el 66{NB}%.")

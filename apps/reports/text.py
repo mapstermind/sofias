@@ -7,13 +7,12 @@ from fractions import Fraction
 from apps.core.charts import largest_remainder
 from apps.nom035 import _nom035_scoring as cfg
 from apps.nom035 import constants as c
-from apps.nom035.results import DistributionRow
+from apps.nom035.results import DistributionRow, Guia1
 from apps.reports.content import RECOMMENDATIONS
 from apps.reports.snapshot import ReportData
 
 NBSP = " "
 HIGH = (c.NDR_ALTO, c.NDR_MUY_ALTO)
-LOW = (c.NDR_NULO, c.NDR_BAJO)
 RECOMMENDED = (c.NDR_MEDIO, c.NDR_ALTO, c.NDR_MUY_ALTO)
 
 
@@ -34,6 +33,28 @@ def high_share_text(row: DistributionRow) -> str:
     return f"{sum(pct[lvl] for lvl in HIGH)}{NBSP}%"
 
 
+def _guia1_percents(g: Guia1) -> list[int]:
+    """(none, event, positive) percents, rounded as the Guía I chart prints them."""
+    return largest_remainder([g.none, g.event, g.positive])
+
+
+def guia1_shares(g: Guia1) -> tuple[str, str]:
+    """An área's Guía I row: the share without an ATS, the share subjected to one."""
+    none, event, _positive = _guia1_percents(g)
+    return f"{none}{NBSP}%", f"{event}{NBSP}%"
+
+
+def guia1_lead(g: Guia1) -> str:
+    """Everyone who lived an ATS, requiring support or not, over all respondents."""
+    cases = g.event + g.positive
+    _none, event, positive = _guia1_percents(g)
+    were = "caso fue positivo" if cases == 1 else "casos fueron positivos"
+    return (
+        f"Del total de encuestas aplicadas, {cases} {were} para Acontecimiento "
+        f"Traumático Severo, lo que representa el {event + positive}{NBSP}%."
+    )
+
+
 @dataclass(frozen=True)
 class Finding:
     """A section's generated finding: a lead line, then (share, name) rows."""
@@ -51,7 +72,8 @@ def final_finding(row: DistributionRow) -> Finding:
         rows=tuple(
             (f"{sum(pct[lvl] for lvl in levels)}{NBSP}%", label)
             for levels, label in (
-                (LOW, "Nulo o Bajo"),
+                ((c.NDR_NULO,), "Nulo"),
+                ((c.NDR_BAJO,), "Bajo"),
                 ((c.NDR_MEDIO,), "Medio"),
                 (HIGH, "Alto o Muy alto"),
             )

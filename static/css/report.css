@@ -84,6 +84,11 @@
   margin: 0 0 0.75rem;
 }
 
+/* A paragraph set in from the margin as a whole (the Objetivo's body). */
+.report-prose .report-indent {
+  margin-left: 2.5em;
+}
+
 /* A finding: the lead line, then one row per (share, name) with the shares
    right-aligned in their own column. */
 .report-finding {

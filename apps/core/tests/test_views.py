@@ -1770,7 +1770,7 @@ class TestEmployeeDetailView:
         assert "Nivel de riesgo Muy alto" in body  # the 5-step scale's aria-label
         assert "Ambiente de trabajo" in body
         assert (
-            "Requiere valoración clínica: reportó un acontecimiento traumático severo (Guía I)."
+            "Requiere apoyo psicológico: reportó un acontecimiento traumático severo (Guía I)."
             in body
         )
         # The dominio row is itself the disclosure that reveals its dimensiones.

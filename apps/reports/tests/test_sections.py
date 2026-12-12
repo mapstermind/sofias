@@ -116,6 +116,34 @@ def test_poblacion_prints_the_bare_application_span(report):
     assert "sin cuestionarios contestados" not in poblacion
 
 
+def test_poblacion_counts_registered_workers_one_per_line(report):
+    html = _render(report)
+    poblacion = html.split('id="sec-poblacion"')[1].split("</section>")[0]
+    assert "Colaboradores registrados y activos" not in poblacion
+    assert "Trabajadores registrados: <strong>12</strong>.<br>" in poblacion
+    assert "Cuestionarios respondidos: <strong>12</strong> (100" in poblacion
+    assert "de participación).</p>" in poblacion
+
+
+def test_objetivo_prints_the_fixed_text_with_indented_paragraphs(report):
+    html = _render(report)
+    objetivo = html.split('id="sec-objetivo"')[1].split("</section>")[0]
+    assert "pendiente de definir" not in objetivo
+    assert "Evaluar los Factores de Riesgo Psicosocial" in objetivo
+    assert objetivo.count("<p") == 4
+    assert objetivo.count('class="report-indent"') == 3
+
+
+def test_objetivo_paragraphs_are_indented_whole():
+    from pathlib import Path
+
+    from django.conf import settings
+
+    css = (Path(settings.BASE_DIR) / "static/css/report.css").read_text()
+    rule = css.split(".report-prose .report-indent {")[1].split("}")[0]
+    assert "margin-left" in rule and "text-indent" not in rule
+
+
 def test_poblacion_omits_the_period_without_answer_dates(company, nom035_survey):
     from apps.nom035.tests.factories import make_assignment, make_score
 

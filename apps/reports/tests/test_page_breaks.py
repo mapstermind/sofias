@@ -14,6 +14,7 @@ pytestmark = pytest.mark.django_db
 PRINT_CSS = Path(__file__).resolve().parents[3] / "static/css/report-print.css"
 
 BREAK_BEFORE = {
+    "actividades",
     "resultados",
     "resultados.categoria",
     "resultados.dominio",
