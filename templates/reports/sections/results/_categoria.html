@@ -3,7 +3,7 @@
 {% if not data.final_distribution %}
   <p class="report-small">Aún no hay cuestionarios valorados en esta encuesta.</p>
 {% else %}
-  {% include "reports/sections/results/_finding.html" with finding=c.finding %}
+  <p class="report-prose">{{ c.sentence }}</p>
   {% for r in c.rows %}
     <div class="report-group">
       <h4 class="report-h4">{{ r.label }}</h4>

@@ -21,18 +21,27 @@ def _html(report):
 def test_results_use_the_dashboard_charts(scored_assignment):
     html = _html(Report(assignment=scored_assignment))
     assert html.count("<svg") >= 10
-    assert "Nivel de riesgo de los 12 colaboradores evaluados:" in html
+    assert "De los 12 trabajadores evaluados" in html
     assert "La categoría con mayor proporción" in html
     assert "Los dominios con mayor proporción" in html or "El dominio con mayor" in html
 
 
-def test_a_finding_is_a_lead_and_a_list(scored_assignment):
+def test_categoria_and_dominio_results_read_as_body_sentences(scored_assignment):
+    html = _html(Report(assignment=scored_assignment))
+    for key, opening in (
+        ("resultadoscategoria", '<p class="report-prose">La categoría'),
+        ("resultadosdominio", '<p class="report-prose">'),
+    ):
+        section = _slice(html, key)
+        assert opening in section
+        assert "con mayor proporción de trabajadores" in section
+    assert "report-finding" not in html
+
+
+def test_the_final_result_reads_as_one_body_sentence(scored_assignment):
     final = _slice(_html(Report(assignment=scored_assignment)), "resultadosfinal")
-    lead = final.index('class="report-finding-lead"')
-    items = final.index('class="report-finding-list"')
-    assert lead < items
-    assert final.count('class="report-finding-share"') == 4
-    assert "Alto o Muy alto</li>" in final.replace("\n", "").replace("  ", "")
+    assert '<p class="report-prose">De los 12 trabajadores evaluados, el ' in final
+    assert "report-finding" not in final
 
 
 def test_participation_lists_only_who_responded_per_area(scored_assignment):

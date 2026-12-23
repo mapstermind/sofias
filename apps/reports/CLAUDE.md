@@ -17,8 +17,8 @@ components. Registered as `apps.reports` (label `reports`, admin heading
   `apps.nom035.results.report_results`; `dump`/`load` turn it into JSON and back,
   round-tripping exactly; `data_for(report)` loads a published report's snapshot
   and builds a draft's data live.
-- `text.py` — the generated findings (`Finding`: a lead line and (share, name)
-  rows; `final_finding`, `categoria_finding`, `dominio_finding`),
+- `text.py` — the generated findings, one Spanish sentence each
+  (`final_sentence`, `categoria_finding`, `dominio_finding`),
   `action_criteria` (the norm's `action_text` for each level
   reached) and `recommendations` (one dominio row's matrix text per recommended
   level reached), and Guía I's lead sentence and per-área shares

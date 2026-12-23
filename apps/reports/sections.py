@@ -230,15 +230,13 @@ LEGEND = tuple((lvl, c.NDR_LABELS[lvl]) for lvl in c.NDR_ORDER)
 
 
 def _finding(fn, rows) -> dict:
-    """The section's generated finding; None while nothing is scored."""
-    return {"finding": fn(rows) if rows else None}
+    """The section's generated sentence; "" while nothing is scored."""
+    return {"sentence": fn(rows) if rows else ""}
 
 
 def _final(ctx):
-    return {
-        **_finding(text.final_finding, ctx.data.final_distribution),
-        "legend": LEGEND,
-    }
+    row = ctx.data.final_distribution
+    return {"sentence": text.final_sentence(row) if row else "", "legend": LEGEND}
 
 
 def _area(ctx):

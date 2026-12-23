@@ -105,21 +105,22 @@ Tabla con cada área y cuántas personas respondieron. No muestra resultados.
 
 #### 5.3 Calificación final
 
-- Hallazgo generado: porcentaje de colaboradores en *Nulo*, *Bajo*, *Medio* y
-  *Alto o Muy alto*.
+- Hallazgo generado, en una frase: *«De los n trabajadores evaluados, el a %
+  presentó niveles de riesgo Nulo, b % Bajo, c % Medio, y el restante d % Alto
+  o Muy alto.»*
 - Gráfica de distribución por nivel de riesgo.
 
 #### 5.4 Resultados por categoría
 
-- Hallazgo generado: la categoría (o categorías, si hay empate) con mayor
-  proporción de trabajadores en Alto o Muy alto, o el aviso de que ninguna tiene
+- Hallazgo generado, en una frase: la categoría (o categorías, si hay empate)
+  con mayor proporción de trabajadores en Alto o Muy alto, o el aviso de que ninguna tiene
   trabajadores en esos niveles.
 - Gráfica de distribución por nivel para cada categoría.
 
 #### 5.5 Resultados por dominio
 
-- Hallazgo generado: hasta tres dominios (más, si hay empate) con mayor
-  proporción de trabajadores en Alto o Muy alto, o el aviso de que ninguno tiene
+- Hallazgo generado, en una frase: hasta tres dominios (más, si hay empate)
+  con mayor proporción de trabajadores en Alto o Muy alto, o el aviso de que ninguno tiene
   trabajadores en esos niveles.
 - Dominios agrupados por categoría. Para cada dominio:
   - **Recomendaciones** (condicional; texto fijo): una por cada nivel Medio,
@@ -179,6 +180,9 @@ Texto libre. Si no se capturó, dice *Sin conclusiones registradas*.
 ## Formato del PDF
 
 - Tamaño carta.
+- El texto corrido (incluidos el glosario y el aviso de confidencialidad) va
+  justificado, con separación de palabras por sílabas.
+- La sección 5.3 se imprime completa en una misma página.
 - Después de la portada, cada página lleva el nombre de la empresa arriba y
   *Página X de Y* abajo.
 - Los borradores llevan la marca de agua **BORRADOR**.

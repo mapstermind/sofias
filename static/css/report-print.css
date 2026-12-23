@@ -90,11 +90,6 @@ body {
   break-before: page;
 }
 
-.report-finding {
-  break-after: avoid;
-}
-
-.report-finding,
 .report-chart,
 .report-group,
 .report-criterion,

@@ -55,65 +55,57 @@ def guia1_lead(g: Guia1) -> str:
     )
 
 
-@dataclass(frozen=True)
-class Finding:
-    """A section's generated finding: a lead line, then (share, name) rows."""
-
-    lead: str
-    rows: tuple[tuple[str, str], ...] = ()
-
-
-def final_finding(row: DistributionRow) -> Finding:
+def final_sentence(row: DistributionRow) -> str:
+    """The calificación final in one sentence; Alto and Muy alto are summed."""
     pct = row_percents(row)
-    noun = "colaborador evaluado" if row.n == 1 else "colaboradores evaluados"
-    lead = "de" if row.n == 1 else "de los"
-    return Finding(
-        lead=f"Nivel de riesgo {lead} {row.n} {noun}:",
-        rows=tuple(
-            (f"{sum(pct[lvl] for lvl in levels)}{NBSP}%", label)
-            for levels, label in (
-                ((c.NDR_NULO,), "Nulo"),
-                ((c.NDR_BAJO,), "Bajo"),
-                ((c.NDR_MEDIO,), "Medio"),
-                (HIGH, "Alto o Muy alto"),
-            )
-        ),
+    who = (
+        "De 1 trabajador evaluado"
+        if row.n == 1
+        else f"De los {row.n} trabajadores evaluados"
+    )
+    high = sum(pct[lvl] for lvl in HIGH)
+    return (
+        f"{who}, el {pct[c.NDR_NULO]}{NBSP}% presentó niveles de riesgo Nulo, "
+        f"{pct[c.NDR_BAJO]}{NBSP}% Bajo, {pct[c.NDR_MEDIO]}{NBSP}% Medio, "
+        f"y el restante {high}{NBSP}% Alto o Muy alto."
     )
 
 
-def _leaders(subject: tuple[str, str], rows: Sequence[DistributionRow]) -> Finding:
+def _leaders(subject: tuple[str, str], rows: Sequence[DistributionRow]) -> str:
     """`subject` is (singular, plural): "La categoría", "Las categorías"."""
     singular, plural = subject
     who = singular if len(rows) == 1 else plural
     verb = "es" if len(rows) == 1 else "son"
-    return Finding(
-        lead=(
-            f"{who} con mayor proporción de trabajadores en niveles Alto o Muy alto "
-            f"{verb}:"
-        ),
-        rows=tuple((high_share_text(r), r.label) for r in rows),
+    names = [f"{r.label} ({high_share_text(r)})" for r in rows]
+    listed = names[-1]
+    if names[:-1]:
+        # Spanish "y" turns into "e" before an i sound ("e Interferencia").
+        joiner = "e" if listed.startswith(("I", "Hi")) else "y"
+        listed = f"{', '.join(names[:-1])} {joiner} {listed}"
+    colon = ":" if names[:-1] else ""
+    return (
+        f"{who} con mayor proporción de trabajadores en niveles Alto o Muy alto "
+        f"{verb}{colon} {listed}."
     )
 
 
-def categoria_finding(rows: Sequence[DistributionRow]) -> Finding:
+def categoria_finding(rows: Sequence[DistributionRow]) -> str:
     """Every categoría tied for the largest exact Alto + Muy alto share."""
     ranked = [r for r in rows if _high_share(r) > 0]
     if not ranked:
-        return Finding(
-            "Ninguna categoría tiene trabajadores en niveles Alto o Muy alto."
-        )
+        return "Ninguna categoría tiene trabajadores en niveles Alto o Muy alto."
     top = max(_high_share(r) for r in ranked)
     leaders = [r for r in ranked if _high_share(r) == top]
     return _leaders(("La categoría", "Las categorías"), leaders)
 
 
-def dominio_finding(rows: Sequence[DistributionRow]) -> Finding:
+def dominio_finding(rows: Sequence[DistributionRow]) -> str:
     """Up to three dominios by Alto + Muy alto share, ties at the cut-off included."""
     ranked = sorted(
         (r for r in rows if _high_share(r) > 0), key=lambda r: -_high_share(r)
     )
     if not ranked:
-        return Finding("Ningún dominio tiene trabajadores en niveles Alto o Muy alto.")
+        return "Ningún dominio tiene trabajadores en niveles Alto o Muy alto."
     cutoff = _high_share(ranked[min(2, len(ranked) - 1)])
     chosen = [r for r in ranked if _high_share(r) >= cutoff]
     return _leaders(("El dominio", "Los dominios"), chosen)

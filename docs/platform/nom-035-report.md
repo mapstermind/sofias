@@ -211,23 +211,24 @@ Distributions and percent rounding (largest remainder) are the dashboard's.
 
 ### Generated findings
 
-Pure functions in `apps/reports/text.py`, in Spanish. A finding
-(`text.Finding`) is a lead line and a list of (share, name) rows, rendered by
-`_finding.html` as a paragraph and a list with the shares right-aligned. Every
-share is the row's largest-remainder percents summed — the same figures the
-chart beside it prints. Ranking and ties are decided on the exact fractions.
+Pure functions in `apps/reports/text.py`, in Spanish. Each finding is one
+sentence, set as body prose. Every share is the row's largest-remainder
+percents — the same figures the chart beside it prints. Ranking and ties are
+decided on the exact fractions.
 
-- **Calificación final** (`final_finding`) — *"Nivel de riesgo de los N
-  colaboradores evaluados:"* (*"de 1 colaborador evaluado"* for a single
-  worker), then four rows: Nulo, Bajo, Medio, Alto o Muy alto.
+- **Calificación final** (`final_sentence`) — *"De los N trabajadores
+  evaluados, el a % presentó niveles de riesgo Nulo, b % Bajo, c % Medio, y el
+  restante d % Alto o Muy alto."* (*"De 1 trabajador evaluado"* for a single
+  worker). A level with nobody in it prints 0 %.
 - **Categoría** (`categoria_finding`) — *"La categoría con mayor proporción de
-  trabajadores en niveles Alto o Muy alto es:"*, then the categoría and its
-  share. Tied categorías are each a row with their own share, under *"Las
-  categorías … son:"*. When no categoría has a worker at Alto or above, the
-  lead says so and there are no rows.
+  trabajadores en niveles Alto o Muy alto es X (a %)."* Tied categorías are
+  listed, each with its own share, after *"Las categorías … son:"*. When no
+  categoría has a worker at Alto or above, the sentence says so.
 - **Dominio** (`dominio_finding`) — the same shape for up to three dominios
   with the largest Alto plus Muy alto share, ties at the cut-off included,
   skipping any at 0 %.
+
+A list joins its last item with *y*, or *e* before an *i* sound.
 
 Findings name categorías and dominios only, never an área.
 `recommendations(dominio)` returns the level, its label and the matrix text for
@@ -272,7 +273,7 @@ table (5.2), the área rows (5.6) and the per-área Guía I table (5.7). Company
 ### Visual design
 
 **Finding first, chart as evidence.** Each results section with a finding opens
-with its generated finding, set larger and at medium weight, then the chart, then the
+with its generated finding, a sentence of body prose, then the chart, then the
 small print (*n*, base). The five-level NDR palette is the
 only meaning-bearing color and appears only where a risk level is meant. It
 has two tiers: categorías and the final score draw in the base tier, dominios
@@ -294,9 +295,10 @@ Nulo and Medio. Every block of colored marks closes with the legend of its
 tier; 5.5's is headed *Dominios*.
 
 - **Type.** One family, Figtree, the application's typeface, for everything.
-  Weight, size and measure tell the roles apart: headings at 600–700; findings
-  at 500, 1.25rem; prose (Administrador text, fixed text) at 400, 1rem,
-  line-height 1.6, measure about 66 characters; the razón social on the cover
+  Weight, size and measure tell the roles apart: headings at 600–700; prose
+  (findings, Administrador text, fixed text) at 400, 1rem, line-height 1.6,
+  measure about 66 characters, justified with Spanish hyphenation, as are the
+  glossary definitions and the confidentiality notice; the razón social on the cover
   at 700, 2.5rem, tightly tracked. Sentence case; no all-caps labels. The font
   is bundled under `static/fonts/figtree/` (SIL Open Font License) so screen
   and PDF match.
@@ -380,7 +382,8 @@ Paged media (`report-print.css`):
 - inside 5.5, each categoría's dominios are a `report-page-group`, and every
   group after the first starts a new page, so the first follows its section
   heading; 5.4's categorías follow one another;
-- finding blocks, charts, categoría groups, participation rows, criteria and
+- 5.3 as a whole, its heading, sentence and chart, stays on one page;
+- charts, categoría groups, participation rows, criteria and
   table rows never split;
   table headers repeat;
 - drafts carry a fixed-position *BORRADOR* watermark, repeated on every page.
@@ -462,9 +465,9 @@ the admin) with Spanish model metadata.
   on exact fractions.
   Reason: The finding must never disagree with the chart beside it, and
   rounding must not decide which categoría or dominio leads.
-- Decision: A finding is a lead line and a list, not a sentence.
-  Reason: Each figure gets its own line, aligned for scanning, and a tie is one
-  more row rather than a separate wording.
+- Decision: A finding is one sentence in body prose.
+  Reason: The expert reads the report as a formal document, where results are
+  stated in running text beside their chart.
 - Decision: Figure-bearing text is generated and not editable; the
   Administrador writes separate fields.
   Reason: Hand-edited figures drift from the data beside them.
