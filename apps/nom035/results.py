@@ -6,6 +6,7 @@ rule is applied here, not in templates: a suppressed result carries no numbers.
 See docs/platform/nom-035-results-dashboard.md.
 """
 
+import math
 import statistics
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
@@ -26,6 +27,7 @@ NO_AREA = "Sin área"
 FINAL = "final"
 # The two levels the page adds up as "en alto o muy alto".
 AT_RISK = (c.NDR_ALTO, c.NDR_MUY_ALTO)
+ELEVATED = (c.NDR_MEDIO, *AT_RISK)
 _PROFILE = "submission__user__profile__"
 
 _MONTHS = (
@@ -47,6 +49,15 @@ _MONTHS = (
 def _short(day, *, year=True) -> str:
     text = f"{day.day} {_MONTHS[day.month - 1]}"
     return f"{text} {day.year}" if year else text
+
+
+def representative_minimum(n: int) -> int | None:
+    """Cochran's minimum sample for a roster of `n` (95 % confidence, 5 % error,
+    p = 0.5, finite population); None for an empty roster. The results dashboard's
+    *Mínimo representativo* card and the report's section 4 both read it."""
+    if n == 0:
+        return None
+    return math.ceil(0.9604 * n / (0.0025 * (n - 1) + 0.9604))
 
 
 def period_span(first, last) -> str:
@@ -198,26 +209,24 @@ class StatsRow:
 
 @dataclass(frozen=True)
 class Guia1:
+    """Guía I outcomes: `none` lived no ATS; `event` lived one without needing
+    referral; `positive` must be referred for a clinical valuation."""
+
     none: int
     event: int
     positive: int
 
     @property
+    def subjected(self) -> int:
+        """Everyone who lived an ATS, referred or not."""
+        return self.event + self.positive
+
+    @property
     def slices(self) -> tuple[Slice, ...]:
+        """Two outcomes that add up to everyone: the referred are part of the second."""
         return (
-            Slice(
-                "none",
-                "No se identificó la presencia de un ATS",
-                self.none,
-                "guia1-none",
-            ),
-            Slice("event", "Han sido sujetos a un ATS", self.event, "guia1-event"),
-            Slice(
-                "positive",
-                "Requieren apoyo psicológico",
-                self.positive,
-                "guia1-positive",
-            ),
+            Slice("none", "No han sido sujetos a un ATS", self.none, "guia1-none"),
+            Slice("event", "Han sido sujetos a un ATS", self.subjected, "guia1-event"),
         )
 
 
@@ -232,6 +241,9 @@ class ParticipationRow:
     suppressed: bool
     # categoría key -> counts in c.NDR_ORDER; empty while the row is suppressed.
     categoria_counts: dict = field(default_factory=dict, compare=False)
+    # (label, highest level reached) of each categoría where someone reached
+    # Medio, Alto or Muy alto, in categoría order; empty while the row is suppressed.
+    elevated_categorias: tuple[tuple[str, str], ...] = ()
 
     @property
     def slices(self) -> tuple[Slice, ...]:
@@ -320,9 +332,21 @@ def _participation(assignment, query, scores, today, *, group_suppressed, suppre
             }
             if shown
             else {},
+            elevated_categorias=_elevated(by_categoria[area_id]) if shown else (),
         )
 
     return tuple(row(*entry) for entry in entries), sum(registered.values())
+
+
+def _elevated(by_categoria) -> tuple[tuple[str, str], ...]:
+    """(label, highest level) of each categoría with anyone at Medio or above."""
+    out = []
+    for key in cfg.CATEGORIA_ORDER:
+        levels = by_categoria.get(key, {})
+        reached = [lvl for lvl in ELEVATED if levels.get(lvl)]
+        if reached:
+            out.append((cfg.group_label(key), reached[-1]))
+    return tuple(out)
 
 
 def _hide_until_safe(entries, by_area, visible):

@@ -54,7 +54,7 @@ vista completa revelaría a quienes quedaron fuera.
   video apunta, por ahora, a la página principal de YouTube.
 - **Confidencialidad:** el texto **no promete** que la empresa vea solo
   resultados de grupo, porque no es así: el **Ejecutivo principal** ve el nivel
-  de riesgo de cada colaborador (y si requiere apoyo psicológico por la Guía I)
+  de riesgo de cada colaborador (y si debe ser canalizado para recibir valoración clínica por la Guía I)
   en su página de detalle, y **Administración** ve además sus respuestas.
 - **A quién acudir:** cuando a alguien le falta un código o no tiene acceso, la
   aplicación le dice que lo pida a **"quien te invitó"**.

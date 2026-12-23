@@ -113,11 +113,12 @@ Referencia, "Interpretación … Guía de Referencia I"):
   Without the event it is `False`, so `guia1_positive` implies `guia1_event`.
 
 The two flags give three outcomes — no event, an event not requiring valuation,
-and a positive referral — which the results page counts. A positive result
-surfaces on the employee-detail card as **"Requiere apoyo psicológico: reportó un
-acontecimiento traumático severo (Guía I)."** and indicates the worker requires
-clinical valuation, which the platform's copy calls *apoyo psicológico*. There
-is **no severity gradient** — the standard defines a binary referral outcome.
+and a positive referral. The results page and the report show them as two
+groups, *No han sido sujetos a un ATS* and *Han sido sujetos a un ATS* (the
+second includes everyone referred), with the number of people referred beside
+the second. A positive result surfaces on the employee-detail card as **"Debe ser
+canalizado para recibir valoración clínica: reportó un acontecimiento traumático
+severo (Guía I)."** There is **no severity gradient** — the standard defines a binary referral outcome.
 
 ### When scoring runs (materialized)
 

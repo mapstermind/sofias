@@ -4,11 +4,12 @@
   <p class="report-small">Aún no hay cuestionarios valorados en esta encuesta.</p>
 {% else %}
   <p class="report-prose">{{ c.lead }}</p>
-  <div class="report-chart">{% stacked_bar data.guia1.slices legend=True %}</div>
+  <div class="report-chart">{% split_bar data.guia1.slices dagger="event" %}</div>
+  <p class="report-footnote">† {{ c.referral }}</p>
   <p class="report-prose">Sobre el total de encuestas aplicadas ({{ data.responded }}), se obtuvieron los siguientes resultados:</p>
   <table class="report-table report-table--stack">
     <thead>
-      <tr><th scope="col">Área</th><th scope="col">Sin presencia de un ATS</th><th scope="col">Sujetos a un ATS</th><th scope="col">Requieren apoyo psicológico</th></tr>
+      <tr><th scope="col">Área</th><th scope="col">No han sido sujetos a un ATS</th><th scope="col">Han sido sujetos a un ATS</th><th scope="col">Deben ser canalizados para recibir valoración clínica</th></tr>
     </thead>
     <tbody>
       {% for a in c.areas %}
@@ -17,9 +18,9 @@
           {% if not a.shares %}
             <td colspan="3" data-label="Resultados">—</td>
           {% else %}
-            <td data-label="Sin presencia de un ATS" class="report-cell-num">{{ a.shares.0 }}</td>
-            <td data-label="Sujetos a un ATS" class="report-cell-num">{{ a.shares.1 }}</td>
-            <td data-label="Requieren apoyo psicológico" class="report-cell-num">{{ a.positive }}</td>
+            <td data-label="No han sido sujetos a un ATS" class="report-cell-num">{{ a.shares.0 }}</td>
+            <td data-label="Han sido sujetos a un ATS" class="report-cell-num">{{ a.shares.1 }}</td>
+            <td data-label="Deben ser canalizados para recibir valoración clínica" class="report-cell-num">{{ a.positive }}</td>
           {% endif %}
         </tr>
       {% empty %}

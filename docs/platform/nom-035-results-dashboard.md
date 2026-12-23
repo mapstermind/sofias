@@ -234,11 +234,11 @@ questionnaires), *Pendientes*, the overall percent and a row of marks, one per
 activated has no área, sexo or date of birth yet, so they count only while no
 área, sexo, edad or localidad filter is set.
 
-**Guía I.** A headline count — *"4 colaboradores requieren apoyo
-psicológico"* — over a bar of three outcomes with a legend giving each outcome's
-percent and count: *No se identificó la presencia de un ATS* (`guia1_event`
-false), *Han sido sujetos a un ATS* (`guia1_event` true, `guia1_positive` false),
-*Requieren apoyo psicológico* (`guia1_positive` true). No names appear. A suppressed group
+**Guía I.** A headline count — *"4 colaboradores deben ser canalizados para
+recibir valoración clínica"* (`guia1_positive` true) — over a `split_bar` of two groups (the percent printed on each segment, a 0 / 50 / 100 % scale, and a key giving each group's percent and count, the second marked † with a note that it includes those referred): *No han sido sujetos a un
+ATS* (`guia1_event` false) and *Han sido sujetos a un ATS* (`guia1_event` true,
+which includes everyone referred, so the two percents add up to 100). No names
+appear. A suppressed group
 has no Guía I card.
 
 **Quienes respondieron.** Sexo as a figure per sex over a two-part bar; *Sin
@@ -441,8 +441,8 @@ Colors:
   neither reuses a risk color.
 - **Age** — every band `series-1`; "Sin dato" `neutral-300`. Position encodes the
   band and height the count, so one hue suffices.
-- **Guía I** — No se identificó la presencia de un ATS `neutral-300`, Han sido
-  sujetos a un ATS `#CA9429`, Requieren apoyo psicológico `#7A1010`: fixed colors taken
+- **Guía I** — No han sido sujetos a un ATS `neutral-300`, Han sido
+  sujetos a un ATS `#CA9429`: fixed colors taken
   from the risk ramp, outside the palette.
 
 ### Results data
@@ -599,7 +599,7 @@ runner; its behavior is checked in the browser.
   one level squeezed under a 0–100 % axis. Two charts with different scales are
   compared by their printed percents. The categoría and área rows are thin
   segmented bars with a printed percent per level. Sexo and Guía I keep a
-  two- or three-part bar: each is one whole split into named parts, not a scale.
+  two-part bar: each is one whole split into named parts, not a scale.
 - Decision: The page shows the percent in alto o muy alto beside each categoría,
   dominio and área.
   Reason: It lets a reader see where the risk concentrates at a glance. It is a

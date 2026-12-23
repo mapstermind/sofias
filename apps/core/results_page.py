@@ -193,6 +193,7 @@ def guia1_card(results) -> dict:
     return {
         "positive": g.positive,
         "total": total,
+        "items": g.slices,
         "slices": [
             {
                 "label": s.label,

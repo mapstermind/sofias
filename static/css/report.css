@@ -530,6 +530,74 @@
   white-space: nowrap;
 }
 
+/* The categorías an área reached Medio or above in, under its distribution: one
+   chip each, marked in the color of the highest level reached. The level is
+   also written, so the chip does not rely on color. */
+.report-area-note {
+  order: 5;
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.report-area-note-lead {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--brand-neutral-600);
+}
+
+.report-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.report-chip {
+  display: block;
+  padding: 0.125rem 0.75rem 0.125rem 0.5rem;
+  border: 1px solid var(--brand-neutral-200);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--brand-neutral-900);
+  white-space: nowrap;
+}
+
+.report-chip .report-swatch {
+  display: inline-block;
+  margin-right: 0.375rem;
+  vertical-align: middle;
+}
+
+.report-chip-level {
+  margin-left: 0.375rem;
+  padding-left: 0.375rem;
+  border-left: 1px solid var(--brand-neutral-200);
+  color: var(--brand-neutral-600);
+}
+
+/* A note under a section's content: smaller type, set off by a short rule, like
+   a footnote. Left-aligned, never justified. */
+.report-footnote {
+  max-width: 66ch;
+  margin: 1rem 0 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--brand-neutral-600);
+  text-align: left;
+  hyphens: manual;
+  break-inside: avoid;
+}
+
+.report-footnote::before {
+  content: "";
+  display: block;
+  width: 3rem;
+  margin-bottom: 0.5rem;
+  border-top: 1px solid var(--brand-neutral-600);
+}
+
 /* The NDR legend that closes the final, categoría and dominio sections. */
 .report-legend {
   display: flex;

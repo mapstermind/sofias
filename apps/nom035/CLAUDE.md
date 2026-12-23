@@ -49,6 +49,8 @@ generalization of this one (see `docs/adr/adr-0003-per-instrument-survey-process
   carries no numbers — keep the rule here, never in a template. Its query count
   is fixed regardless of respondents (`tests/test_results.py` caps it). See
   `docs/platform/nom-035-results-dashboard.md`.
+- `representative_minimum(n)` — Cochran's minimum sample for a roster of `n`;
+  the dashboard card and the report's section 4 both call it.
 - `report_results(assignment) -> ReportResults` in `results.py` — the NOM-035
   report's read (`apps/reports/snapshot.py` is its only caller): `Results` for the
   whole assignment (`WHOLE_ASSIGNMENT`, every área shown however small),

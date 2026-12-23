@@ -148,17 +148,46 @@ def test_levels_present_and_criteria(scored_assignment):
 
 
 @pytest.mark.django_db
-def test_recommendations_one_per_dominio_level_reached(scored_assignment):
+def test_recommendation_is_the_highest_level_reached(scored_assignment):
     data = build_report_data(scored_assignment)
     dominios = {
         dom.key: dom for cat in data.categoria_distribution for dom in cat.children
     }
-    condiciones = text.recommendations(dominios[cfg.DOM_CONDICIONES])
-    assert [r.level for r in condiciones] == [c.NDR_ALTO]  # 45 % Bajo, 55 % Alto
-    assert condiciones[0].text == RECOMMENDATIONS[cfg.DOM_CONDICIONES][c.NDR_ALTO]
-    assert [r.level for r in text.recommendations(dominios[cfg.DOM_LIDERAZGO])] == [
-        c.NDR_MUY_ALTO
-    ]
+    condiciones = text.recommendation(dominios[cfg.DOM_CONDICIONES])
+    assert condiciones.level == c.NDR_ALTO  # 45 % Bajo, 55 % Alto
+    assert condiciones.text == RECOMMENDATIONS[cfg.DOM_CONDICIONES][c.NDR_ALTO]
+    assert text.recommendation(dominios[cfg.DOM_LIDERAZGO]).level == c.NDR_MUY_ALTO
+
+
+def test_recommendation_skips_lower_recommended_levels():
+    r = row(
+        cfg.DOM_CARGA,
+        {c.NDR_BAJO: 1, c.NDR_MEDIO: 1, c.NDR_ALTO: 1, c.NDR_MUY_ALTO: 1},
+    )
+    rec = text.recommendation(r)
+    assert rec.level == c.NDR_MUY_ALTO
+    assert rec.text == RECOMMENDATIONS[cfg.DOM_CARGA][c.NDR_MUY_ALTO]
+
+
+def test_no_recommendation_below_medio():
+    r = row(cfg.DOM_CARGA, {c.NDR_NULO: 2, c.NDR_BAJO: 1})
+    assert text.recommendation(r) is None
+    assert text.recommendation_list([r]) == []
+
+
+def test_recommendation_list_has_one_entry_per_dominio():
+    a = row(cfg.DOM_CARGA, {c.NDR_MEDIO: 1, c.NDR_ALTO: 1})
+    b = row(cfg.DOM_CONDICIONES, {c.NDR_MEDIO: 2})
+    listed = text.recommendation_list([a, b])
+    assert [label for label, _r in listed] == [a.label, b.label]
+    assert [r.level for _l, r in listed] == [c.NDR_ALTO, c.NDR_MEDIO]
+
+
+def test_method_reference_names_the_subsection_and_section_number():
+    assert text.method_reference("Calificación final del cuestionario", "11") == (
+        "Los rangos que determinan cada nivel de riesgo se detallan en "
+        "«Calificación final del cuestionario», sección 11 (Método utilizado)."
+    )
 
 
 def test_dominio_finding_share_is_the_sum_of_largest_remainder_percents():
@@ -186,5 +215,35 @@ def test_guia1_shares_follow_the_chart_rounding():
     from apps.nom035.results import Guia1
 
     g = Guia1(none=1, event=1, positive=1)
-    assert text.guia1_shares(g) == (f"34{NB}%", f"33{NB}%")
-    assert text.guia1_lead(g).endswith(f"el 66{NB}%.")
+    assert text.guia1_shares(g) == (f"33{NB}%", f"67{NB}%")
+    assert text.guia1_lead(g).endswith(f"el 67{NB}%.")
+
+
+def test_guia1_referral_counts_the_people_referred():
+    from apps.nom035.results import Guia1
+
+    assert text.guia1_referral(Guia1(none=3, event=1, positive=1)) == (
+        "1 persona debe ser canalizada para recibir valoración clínica."
+    )
+    assert text.guia1_referral(Guia1(none=3, event=1, positive=2)) == (
+        "2 personas deben ser canalizadas para recibir valoración clínica."
+    )
+
+
+def test_elevated_categorias_pairs_each_categoria_with_its_level():
+    from apps.nom035.results import ParticipationRow
+
+    row = ParticipationRow(
+        area_id=1,
+        label="A",
+        registered=1,
+        responded=1,
+        participation=100,
+        counts=(),
+        suppressed=False,
+        elevated_categorias=(("Ambiente", c.NDR_ALTO), ("Liderazgo", c.NDR_MEDIO)),
+    )
+    assert text.elevated_categorias(row) == [
+        ("Ambiente", c.NDR_ALTO, "Alto"),
+        ("Liderazgo", c.NDR_MEDIO, "Medio"),
+    ]

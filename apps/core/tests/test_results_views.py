@@ -274,19 +274,16 @@ def test_the_participation_card_counts_registered_people(
     assert "cuenta" not in card and "activad" not in card
 
 
-def test_the_guia1_card_speaks_of_apoyo_psicologico(
+def test_the_guia1_card_speaks_of_valoracion_clinica(
     client, setup, make_user_with_profile
 ):
     html = _results_page(client, setup, make_user_with_profile)
     card = html[html.index('id="guia1-titulo"') : html.index('id="perfil-titulo"')]
-    assert "requieren apoyo psicológico" in card or "requiere apoyo psicológico" in card
-    for label in (
-        "No se identificó la presencia de un ATS",
-        "Han sido sujetos a un ATS",
-        "Requieren apoyo psicológico",
-    ):
+    assert "ser canalizado" in card and "para recibir valoración clínica" in card
+    for label in ("No han sido sujetos a un ATS", "Han sido sujetos a un ATS"):
         assert label in card
-    assert "valoración clínica" not in html
+    assert "apoyo psicológico" not in html
+    assert "No se identificó" not in html
 
 
 def test_the_filters_are_the_rosters_dialog_of_chips(

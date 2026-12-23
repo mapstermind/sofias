@@ -3,4 +3,5 @@
   <p>Se aplicaron la {{ c.guides }} de la NOM-035-STPS-2018 mediante la plataforma{% if data.period_label %}, en el periodo {{ data.period_label }}{% endif %}.</p>
   <p>Trabajadores registrados: <strong>{{ data.registered }}</strong>.<br>
   Cuestionarios respondidos: <strong>{{ data.responded }}</strong>{% if data.participation_percent is not None %} ({{ data.participation_percent }}&nbsp;% de participación){% endif %}.</p>
+  {% if c.representativeness %}<p>{{ c.representativeness }}</p>{% endif %}
 </div>

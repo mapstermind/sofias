@@ -7,7 +7,7 @@ from fractions import Fraction
 from apps.core.charts import largest_remainder
 from apps.nom035 import _nom035_scoring as cfg
 from apps.nom035 import constants as c
-from apps.nom035.results import DistributionRow, Guia1
+from apps.nom035.results import DistributionRow, Guia1, representative_minimum
 from apps.reports.content import RECOMMENDATIONS
 from apps.reports.snapshot import ReportData
 
@@ -33,25 +33,33 @@ def high_share_text(row: DistributionRow) -> str:
     return f"{sum(pct[lvl] for lvl in HIGH)}{NBSP}%"
 
 
-def _guia1_percents(g: Guia1) -> list[int]:
-    """(none, event, positive) percents, rounded as the Guía I chart prints them."""
-    return largest_remainder([g.none, g.event, g.positive])
+def _guia1_percents(g: Guia1) -> tuple[int, int]:
+    """(without an ATS, subjected to one) percents, adding up to 100."""
+    none, subjected = largest_remainder([g.none, g.subjected])
+    return none, subjected
 
 
 def guia1_shares(g: Guia1) -> tuple[str, str]:
     """An área's Guía I row: the share without an ATS, the share subjected to one."""
-    none, event, _positive = _guia1_percents(g)
-    return f"{none}{NBSP}%", f"{event}{NBSP}%"
+    none, subjected = _guia1_percents(g)
+    return f"{none}{NBSP}%", f"{subjected}{NBSP}%"
 
 
 def guia1_lead(g: Guia1) -> str:
-    """Everyone who lived an ATS, requiring support or not, over all respondents."""
-    cases = g.event + g.positive
-    _none, event, positive = _guia1_percents(g)
-    were = "caso fue positivo" if cases == 1 else "casos fueron positivos"
+    """Everyone who lived an ATS, requiring referral or not, over all respondents."""
+    were = "caso fue positivo" if g.subjected == 1 else "casos fueron positivos"
     return (
-        f"Del total de encuestas aplicadas, {cases} {were} para Acontecimiento "
-        f"Traumático Severo, lo que representa el {event + positive}{NBSP}%."
+        f"Del total de encuestas aplicadas, {g.subjected} {were} para Acontecimiento "
+        f"Traumático Severo, lo que representa el {_guia1_percents(g)[1]}{NBSP}%."
+    )
+
+
+def guia1_referral(g: Guia1) -> str:
+    """The count of people referred, a subgroup of those subjected to an ATS."""
+    if g.positive == 1:
+        return "1 persona debe ser canalizada para recibir valoración clínica."
+    return (
+        f"{g.positive} personas deben ser canalizadas para recibir valoración clínica."
     )
 
 
@@ -68,6 +76,36 @@ def final_sentence(row: DistributionRow) -> str:
         f"{who}, el {pct[c.NDR_NULO]}{NBSP}% presentó niveles de riesgo Nulo, "
         f"{pct[c.NDR_BAJO]}{NBSP}% Bajo, {pct[c.NDR_MEDIO]}{NBSP}% Medio, "
         f"y el restante {high}{NBSP}% Alto o Muy alto."
+    )
+
+
+def representativeness(data: ReportData) -> str:
+    """Whether the respondents reach the minimum representative sample, by the same
+    calculation as the dashboard's *Mínimo representativo*. No counts; "" when the
+    company has no registered workers."""
+    minimum = representative_minimum(data.registered)
+    if minimum is None:
+        return ""
+    reaches = data.responded >= minimum
+    return (
+        "El número de trabajadores que respondieron "
+        + ("cumple" if reaches else "no cumple")
+        + " con el tamaño mínimo de la muestra representativa, conforme a "
+        "[sección X de la NOM-035]."
+    )
+
+
+def elevated_categorias(row) -> list[tuple[str, str, str]]:
+    """The chips under an área: (categoría, level, level label) for each categoría
+    where someone reached Medio, Alto or Muy alto; empty when there are none."""
+    return [(name, lvl, c.NDR_LABELS[lvl]) for name, lvl in row.elevated_categorias]
+
+
+def method_reference(subsection: str, number: str) -> str:
+    """Points a result at the criteria that explain it: a subsection of the method."""
+    return (
+        "Los rangos que determinan cada nivel de riesgo se detallan en "
+        f"«{subsection}», sección {number} (Método utilizado)."
     )
 
 
@@ -138,14 +176,22 @@ class Recommendation:
     text: str
 
 
-def recommendations(dominio: DistributionRow) -> list[Recommendation]:
-    """The matrix text for each recommended level at least one worker reached."""
-    return [
-        Recommendation(
-            level=lvl,
-            level_label=c.NDR_LABELS[lvl],
-            text=RECOMMENDATIONS[dominio.key][lvl],
-        )
-        for lvl, n in dominio.counts
-        if lvl in RECOMMENDED and n
-    ]
+def recommendation(dominio: DistributionRow) -> Recommendation | None:
+    """The matrix text for the highest recommended level at least one worker reached."""
+    reached = [lvl for lvl, n in dominio.counts if lvl in RECOMMENDED and n]
+    if not reached:
+        return None
+    top = max(reached, key=RECOMMENDED.index)
+    return Recommendation(
+        level=top,
+        level_label=c.NDR_LABELS[top],
+        text=RECOMMENDATIONS[dominio.key][top],
+    )
+
+
+def recommendation_list(
+    dominios: Sequence[DistributionRow],
+) -> list[tuple[str, Recommendation]]:
+    """(dominio label, recommendation) for each dominio that reached a recommended
+    level: one entry per dominio, in report order."""
+    return [(d.label, r) for d in dominios if (r := recommendation(d))]

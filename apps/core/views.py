@@ -1,4 +1,3 @@
-import math
 from dataclasses import replace
 
 from django.conf import settings
@@ -33,6 +32,7 @@ from apps.nom035.results import (
     NOM035_SURVEY_KEY,
     assignment_options,
     categoria_options,
+    representative_minimum,
     results_for,
     select_assignment,
 )
@@ -40,12 +40,6 @@ from apps.nom035.scoring import answer_score
 from apps.responses.models import Answer, SurveySubmission
 from apps.surveys.models import Module, SurveyAssignment
 from apps.surveys.visibility import progress_for_modules
-
-
-def _representative_minimum(n: int) -> int | None:
-    if n == 0:
-        return None
-    return math.ceil(0.9604 * n / (0.0025 * (n - 1) + 0.9604))
 
 
 def _variant_question_count(assignment) -> int:
@@ -188,10 +182,10 @@ class CompanyDashboardView(LoginRequiredMixin, View):
         registration_rate = (
             round(activated_count / member_count * 100) if member_count > 0 else None
         )
-        representative_minimum = _representative_minimum(member_count)
+        minimum = representative_minimum(member_count)
         representative_threshold_pct = (
-            min(round(representative_minimum / member_count * 100), 100)
-            if representative_minimum is not None
+            min(round(minimum / member_count * 100), 100)
+            if minimum is not None
             else None
         )
 
@@ -260,7 +254,7 @@ class CompanyDashboardView(LoginRequiredMixin, View):
                 "member_count": member_count,
                 "activated_count": activated_count,
                 "registration_rate": registration_rate,
-                "representative_minimum": representative_minimum,
+                "representative_minimum": minimum,
                 "representative_threshold_pct": representative_threshold_pct,
                 "assignment_data": assignment_data,
                 "can_take_surveys": can_take_surveys,

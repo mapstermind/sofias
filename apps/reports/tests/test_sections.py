@@ -42,7 +42,7 @@ def test_numbering_skips_the_portada_and_nests_results():
     numbers = [(s.key, s.number) for s in _flatten(number_sections(REGISTRY))]
     assert numbers[0] == ("portada", "")
     assert ("datos", "1") in numbers
-    assert ("resultados.final", "5.3") in numbers
+    assert ("resultados.final", "6.3") in numbers
 
 
 def test_document_renders_every_section(report):
@@ -84,15 +84,37 @@ def test_optional_blocks_are_left_out(report):
 def test_without_additional_recommendations_the_later_sections_close_up(report):
     numbers = {s.key: s.number for s in render_sections(context_for(report))}
     assert "recomendaciones" not in numbers
-    assert numbers["conclusiones"] == "7"
-    assert numbers["anexo"] == "9"
+    assert numbers["conclusiones"] == "8"
+    assert numbers["anexo"] == "10"
 
 
-def test_additional_recommendations_are_section_7(report):
+def test_additional_recommendations_are_section_8(report):
     report.additional_recommendations = "Revisar turnos."
     numbers = {s.key: s.number for s in render_sections(context_for(report))}
-    assert numbers["recomendaciones"] == "7"
-    assert numbers["conclusiones"] == "8"
+    assert numbers["recomendaciones"] == "8"
+    assert numbers["conclusiones"] == "9"
+    assert numbers["anexo"] == "11"
+
+
+def test_clasificacion_follows_the_population_and_precedes_the_results(report):
+    numbers = {s.key: s.number for s in render_sections(context_for(report))}
+    assert numbers["poblacion"] == "4"
+    assert numbers["clasificacion"] == "5"
+    assert numbers["resultados"] == "6"
+
+
+def test_item_classification_lives_in_its_own_section_not_the_method(report):
+    html = _render(report)
+    clasificacion = html.split('id="sec-clasificacion"')[1].split("<section")[0]
+    anexo = html.split('id="sec-anexo"')[1]
+    for heading in (
+        "Categorías, dominios, dimensiones e ítems",
+        "Calificación de las opciones de respuesta",
+    ):
+        assert heading in clasificacion
+        assert heading not in anexo
+    assert "Método utilizado" in anexo
+    assert "Calificación final del cuestionario" in anexo
 
 
 def test_optional_blocks_render_when_filled(report):
@@ -200,3 +222,28 @@ def test_method_tables_match_the_engine():
     small = method_tables("small", cfg.taxonomy_for_variant("small"))
     assert len(small["categorias"]) == 4
     assert "1" in small["inverted"].split(", ")  # Guía II item 1 scores 4→0
+
+
+def test_poblacion_says_whether_the_sample_is_representative(
+    company, nom035_survey, make_user_with_profile
+):
+    from apps.nom035.results import representative_minimum
+    from apps.nom035.tests.factories import make_assignment, make_score
+
+    assignment = make_assignment(company, nom035_survey)
+    users = [
+        make_user_with_profile(email=f"r{i}@x.mx", company=company) for i in range(30)
+    ]
+    minimum = representative_minimum(30)
+    assert 0 < minimum < 30
+    for user in users[: minimum - 1]:
+        make_score(assignment, user)
+    below = _render(Report(assignment=assignment))
+    section = below.split('id="sec-poblacion"')[1].split("</section>")[0]
+    assert "no cumple con el tamaño mínimo de la muestra representativa" in section
+    assert "[sección X de la NOM-035]" in section
+    make_score(assignment, users[minimum - 1])
+    above = _render(Report(assignment=assignment))
+    section = above.split('id="sec-poblacion"')[1].split("</section>")[0]
+    assert "respondieron cumple con el tamaño mínimo" in section
+    assert "no cumple" not in section

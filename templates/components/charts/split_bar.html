@@ -1,0 +1,35 @@
+{% load l10n %}{% localize off %}
+<figure class="m-0 w-full min-w-0">
+  {% if segments %}
+    <div class="overflow-hidden rounded-full">
+      <svg class="block w-full" height="28" role="img" aria-label="{{ aria_label }}">
+        {% for s in segments %}
+          <rect x="{{ s.x }}%" y="0" width="{{ s.width }}%" height="28" class="{{ s.fill }} stroke-white" fill="{{ s.hex }}" stroke="#FFFFFF" stroke-width="2"></rect>
+          {% if s.inside %}<text x="{{ s.center }}%" y="19" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="{{ s.ink }}">{{ s.percent }} %</text>{% endif %}
+        {% endfor %}
+      </svg>
+    </div>
+    {% if outside %}
+      <svg class="block w-full" height="20" aria-hidden="true">
+        {% for s in segments %}{% if not s.inside %}
+          <line x1="{{ s.edge }}%" y1="0" x2="{{ s.edge }}%" y2="5" stroke="#6B7280" stroke-width="1"></line>
+          <text x="{{ s.edge }}%" y="17" text-anchor="{{ s.anchor }}" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#374151">{{ s.percent }} %</text>
+        {% endif %}{% endfor %}
+      </svg>
+    {% endif %}
+    <div class="mt-1 flex justify-between text-neutral-500 tabular-nums" aria-hidden="true"><span class="text-xs">0 %</span><span class="text-xs">50 %</span><span class="text-xs">100 %</span></div>
+    <ul class="mt-3 max-w-md space-y-1.5 text-sm text-neutral-700">
+      {% for s in key %}
+        <li class="flex items-center gap-2">
+          <span class="size-2.5 shrink-0 rounded-xs {{ s.swatch }}" aria-hidden="true"></span>
+          <span class="flex-1">{{ s.label }}{% if s.dagger %}<span aria-hidden="true">†</span>{% endif %}</span>
+          <span class="font-medium tabular-nums">{{ s.percent }} %</span>
+          <span class="w-10 text-right text-neutral-500 tabular-nums">{{ s.value }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="h-7 w-full rounded-full bg-neutral-100"></div>
+  {% endif %}
+</figure>
+{% endlocalize %}

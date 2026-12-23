@@ -157,7 +157,7 @@ population.
 | Who a colaborador asks for a code or access | **quien te invitó** | tu administrador, RH |
 | Taking a report off the company's view | **retirar la publicación** | despublicar |
 | Staff working remotely | **teletrabajo** | home office |
-| A Guía I result that refers the person on | **requiere apoyo psicológico** | requiere valoración clínica |
+| A Guía I result that refers the person on | **debe ser canalizado para recibir valoración clínica** | requiere apoyo psicológico |
 | A severe traumatic event (Guía I) | **acontecimiento traumático severo** (*ATS* once introduced) | evento traumático |
 
 *Colaborador* and *empleado* are not interchangeable. Every person on a company

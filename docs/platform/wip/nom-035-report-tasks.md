@@ -82,3 +82,31 @@ snapshot paragraph on per-área figures; the Objetivo open question.
 - [x] Implement; `ruff`, full `pytest`; render the PDF
 - [ ] Check the dashboard's Participación card and the report at 360px (human, in the browser)
 - [x] Docs: dashboard and report feature docs, `reporte-nom035-estructura.md`, SME notes
+
+## What changes — round 4 (client feedback, 22 Dec)
+
+1. **4. Selección de la población:** a legend says whether the respondents reach the minimum representative sample,
+   by `representative_minimum` (moved to `apps/nom035/results.py`; the dashboard card calls it too). Placeholder
+   *[sección X de la NOM-035]*.
+2. **6.3–6.5:** a line pointing at the method's subsection, with the *Anexo*'s number from the registry
+   (`numbers_for`).
+3. **6.5:** recommendations leave the dominio charts and close the section as one list, one entry per dominio at its
+   highest recommended level.
+4. **6.6:** every área with respondents; a line names the categorías where someone reached Medio or above
+   (`ParticipationRow.elevated_categorias`, a snapshot shape change: unpublish and republish).
+5. **New section 5, *Clasificación de ítems*:** the taxonomy and answer-scoring tables leave *Anexo › Método utilizado*;
+   later sections shift by one.
+6. **Guía I wording, platform-wide:** *No han sido sujetos a un ATS* / *Han sido sujetos a un ATS* /
+   *Deben ser canalizados para recibir valoración clínica*; replaces the *apoyo psicológico* wording.
+7. **Guía I grouping:** two groups (`Guia1.slices`), the referred counted inside the second, plus a referral count
+   line. Dashboard card and report.
+
+**Live doc sections made wrong:** `nom-035-report.md` (contents, findings, charts, PDF, decisions),
+`nom-035-results-dashboard.md` (Guía I card), `nom-035-analytics.md`, `localization.md` (glossary).
+
+## Tasks — round 4
+
+- [x] Tests and implementation for items 1–7; `ruff`, full `pytest`; render the PDF
+- [x] UI pass: categoría chips, footnote pointers, `split_bar` for Guía I, † referral note
+- [ ] Check the report and the dashboard's Guía I card at 360px (human, in the browser)
+- [x] Docs: report and dashboard feature docs, glossary, `reporte-nom035-estructura.md`, SME notes

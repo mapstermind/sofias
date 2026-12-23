@@ -99,6 +99,61 @@ def stacked_bar(items, unit="cuestionario", legend=False, label=""):
     }
 
 
+def _ink(hex_: str) -> str:
+    """Text color that reads on `hex_`: near-black on a light fill, white on a dark one."""
+    r, g, b = (int(hex_[i : i + 2], 16) for i in (1, 3, 5))
+    return "#111827" if (0.299 * r + 0.587 * g + 0.114 * b) > 140 else "#FFFFFF"
+
+
+# A segment narrower than this prints its percent below the bar, not inside it.
+_LABEL_INSIDE_MIN = 12
+
+
+@register.inclusion_tag("components/charts/split_bar.html")
+def split_bar(items, unit="cuestionario", dagger="", label=""):
+    """A bar of one whole split into a few named parts, each printing its percent
+    (inside the segment, or just below when it is too narrow), a 0 / 50 / 100 %
+    scale, and a key giving each part's percent and count. `dagger` is the key of
+    the part whose label carries a † that a footnote below the chart explains."""
+    items = list(items)
+    percents = (
+        charts.largest_remainder([i.value for i in items])
+        if any(i.value for i in items)
+        else [0] * len(items)
+    )
+    # Every part is in the key, a part with nobody in it included.
+    key = [
+        {
+            "label": i.label,
+            "value": i.value,
+            "percent": p,
+            "swatch": _COLORS.get(i.color, _FALLBACK)[1],
+            "dagger": bool(dagger) and i.key == dagger,
+        }
+        for i, p in zip(items, percents)
+    ]
+    segments = []
+    for seg in (_paint(s) for s in charts.stacked_segments(items, UNITS[unit])):
+        inside = seg["percent"] >= _LABEL_INSIDE_MIN
+        left = seg["x"] + seg["width"] / 2 < 50
+        segments.append(
+            {
+                **seg,
+                "ink": _ink(seg["hex"]),
+                "inside": inside,
+                "center": round(seg["x"] + seg["width"] / 2, 3),
+                "edge": seg["x"] if left else round(seg["x"] + seg["width"], 3),
+                "anchor": "start" if left else "end",
+            }
+        )
+    return {
+        "segments": segments,
+        "key": key,
+        "outside": any(not s["inside"] for s in segments),
+        "aria_label": label or "; ".join(s["description"] for s in segments),
+    }
+
+
 @register.inclusion_tag("components/charts/column_chart.html")
 def column_chart(items, unit="persona", label=""):
     cols = [_paint(col) for col in charts.columns(items, UNITS[unit])]

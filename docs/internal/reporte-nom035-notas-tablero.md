@@ -11,29 +11,43 @@ esos datos, se ve en los dos.
 
 ## Cambios que afectan el tablero
 
-### 1. Resultados por área: se quita el detalle por categoría del reporte
+### 1. Resultados por área: el detalle por categoría se reduce a una línea
 
-La sección 5.6 del reporte ya no muestra cada categoría por área. Ahora muestra,
-por área, la distribución de la calificación final y el porcentaje en Alto o Muy
-alto, solo para las áreas en las que al menos una persona obtuvo Medio, Alto o
-Muy alto.
+La sección 6.6 del reporte muestra, por área, la distribución de la calificación
+final y el porcentaje en Alto o Muy alto, y bajo cada área una línea con las
+categorías en las que al menos una persona obtuvo Medio, Alto o Muy alto. Ya no
+incluye la gráfica de cada categoría por área.
 
-**Consecuencia:** la sección 5.4 muestra las categorías de toda la empresa, no
-por área, así que el reporte ya no indica **en qué áreas** se concentran los
-problemas de cada categoría. Esa vista queda solo en el tablero. Ahí, además,
-las áreas de menos de 5 personas se ocultan para quien no es Administrador.
+**Consecuencia:** el reporte indica **en qué áreas** hay categorías con nivel
+Medio o superior, pero no cuántas personas ni en qué proporción. Esa vista
+completa queda solo en el tablero, donde además las áreas de menos de 5 personas
+se ocultan para quien no es Administrador.
 
-**A evaluar:** ¿es aceptable que el reporte no incluya el detalle de categorías
-por área?
+**A evaluar:** ¿es suficiente la línea de categorías por área?
+
+### 2. Guía I: dos grupos en el reporte y en el tablero
+
+Siguiendo la retroalimentación del cliente, la Guía I se muestra en dos grupos,
+*No han sido sujetos a un ATS* y *Han sido sujetos a un ATS*; el segundo incluye
+a quienes deben ser canalizados. Los dos porcentajes suman 100 %. Debajo se
+indica cuántas personas deben ser canalizadas para recibir valoración clínica
+(solo la cantidad). El cambio aplica también a la tarjeta de Guía I del tablero y
+a su leyenda, y el aviso de la ficha de cada persona dice *Debe ser canalizado
+para recibir valoración clínica*. No cambian las banderas con las que se calcula
+la Guía I.
+
+**A evaluar:** que el tablero use los mismos dos grupos que el reporte.
+
+## Cambios en el cálculo compartido
+
+### Mínimo representativo
+
+La sección 4 del reporte indica si el número de personas que respondieron
+alcanza el mínimo representativo. Usa el mismo cálculo que la tarjeta *Mínimo
+representativo* del tablero (fórmula de Cochran sobre las personas registradas);
+la tarjeta no cambia.
 
 ## Preguntas abiertas
-
-### 2. Guía I: ¿se conserva la categoría intermedia?
-
-Hoy hay tres resultados. El intermedio, *Han sido sujetos a un ATS*, agrupa a
-quienes vivieron un acontecimiento traumático severo pero no requieren apoyo
-psicológico. ¿Se mantiene como categoría separada en el reporte y en el tablero,
-o se une con otra?
 
 ### 3. Guía I: redacción de los textos nuevos
 
@@ -43,9 +57,9 @@ leerse como *enviadas*, pero la cifra corresponde a los cuestionarios
 
 En el texto *«[x] casos fueron positivos para Acontecimiento Traumático
 Severo»*, contamos como positivos a todas las personas que vivieron un ATS,
-requieran apoyo psicológico o no. ¿Es correcto?
+requieran valoración clínica o no. ¿Es correcto?
 
-### 4. Título de la sección 5.1
+### 4. Título de la sección 6.1
 
 Se usa *Características de quienes respondieron*, porque las gráficas describen
 solo a quienes contestaron, no a toda la población registrada. ¿Se prefiere

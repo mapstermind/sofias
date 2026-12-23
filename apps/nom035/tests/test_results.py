@@ -306,7 +306,6 @@ def test_guia1_outcomes(scored_large):
     assert [s.color for s in results.guia1.slices] == [
         "guia1-none",
         "guia1-event",
-        "guia1-positive",
     ]
 
 
@@ -600,11 +599,12 @@ def test_distribution_row_counts_alto_and_muy_alto():
     assert DistributionRow(key="x", label="X", n=0, counts=()).at_risk_percent == 0
 
 
-def test_guia1_slices_name_the_three_outcomes():
+def test_guia1_slices_are_two_groups_adding_up_to_everyone():
     from apps.nom035.results import Guia1
 
-    assert [s.label for s in Guia1(none=1, event=2, positive=3).slices] == [
-        "No se identificó la presencia de un ATS",
+    slices = Guia1(none=1, event=2, positive=3).slices
+    assert [s.label for s in slices] == [
+        "No han sido sujetos a un ATS",
         "Han sido sujetos a un ATS",
-        "Requieren apoyo psicológico",
     ]
+    assert [s.value for s in slices] == [1, 5]

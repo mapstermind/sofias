@@ -74,8 +74,11 @@ def context_for(report: Report) -> ReportContext:
     )
 
 
-def _walk(registry, ctx: ReportContext | None, prefix: str = "") -> list:
-    """Number `registry` from its position; build contexts when `ctx` is given."""
+def _walk(
+    registry, ctx: ReportContext | None, prefix: str = "", *, build: bool = True
+) -> list:
+    """Number `registry` from its position; build contexts when `ctx` is given
+    (and `build`). Sections whose `shown` is false are skipped when `ctx` is given."""
     out, n = [], 0
     for s in registry:
         if ctx is not None and not s.shown(ctx):
@@ -91,9 +94,9 @@ def _walk(registry, ctx: ReportContext | None, prefix: str = "") -> list:
                 title=s.title,
                 template=s.template,
                 context={}
-                if ctx is None
+                if ctx is None or not build
                 else {"data": ctx.data, "ctx": ctx, **s.build(ctx)},
-                children=tuple(_walk(s.children, ctx, f"{number}.")),
+                children=tuple(_walk(s.children, ctx, f"{number}.", build=build)),
                 break_before=s.break_before,
             )
         )
@@ -103,6 +106,21 @@ def _walk(registry, ctx: ReportContext | None, prefix: str = "") -> list:
 def number_sections(registry) -> list[RenderedSection]:
     """The registry numbered, without building any section's context."""
     return _walk(registry, None)
+
+
+def numbers_for(ctx: ReportContext) -> dict[str, str]:
+    """Section key -> number in this report, for sentences that point at a section.
+    Numbers follow the registry, so they stay right when sections are added,
+    moved or hidden."""
+    out = {}
+
+    def collect(sections):
+        for s in sections:
+            out[s.key] = s.number
+            collect(s.children)
+
+    collect(_walk(REGISTRY, ctx, build=False))
+    return out
 
 
 def render_sections(ctx: ReportContext, registry=None) -> list[RenderedSection]:
@@ -198,7 +216,10 @@ def _actividades(ctx):
 
 
 def _poblacion(ctx):
-    return {"guides": f"Guía I y la {ctx.data.variant_label}"}
+    return {
+        "guides": f"Guía I y la {ctx.data.variant_label}",
+        "representativeness": text.representativeness(ctx.data),
+    }
 
 
 def _criterios(ctx):
@@ -213,9 +234,17 @@ def _responsables(ctx):
     }
 
 
-def _anexo(ctx):
+def _method(ctx) -> dict:
     variant = ctx.data.variant
-    method = method_tables(variant, cfg.taxonomy_for_variant(variant))
+    return method_tables(variant, cfg.taxonomy_for_variant(variant))
+
+
+def _clasificacion(ctx):
+    return {"method": _method(ctx)}
+
+
+def _anexo(ctx):
+    method = _method(ctx)
     return {
         "glossary": content.GLOSSARY,
         "lft": content.LFT_ARTICLES,
@@ -234,19 +263,26 @@ def _finding(fn, rows) -> dict:
     return {"sentence": fn(rows) if rows else ""}
 
 
+def _reference(ctx, subsection: str) -> str:
+    return text.method_reference(subsection, numbers_for(ctx)["anexo"])
+
+
 def _final(ctx):
     row = ctx.data.final_distribution
-    return {"sentence": text.final_sentence(row) if row else "", "legend": LEGEND}
+    return {
+        "sentence": text.final_sentence(row) if row else "",
+        "reference": _reference(ctx, "Calificación final del cuestionario"),
+        "legend": LEGEND,
+    }
 
 
 def _area(ctx):
-    """The áreas where someone reached Medio or above, as the results dashboard
-    draws them: a bar of the calificación final, its level percents, and the
-    share in Alto o Muy alto."""
+    """Every área with respondents, as the results dashboard draws them: a bar of
+    the calificación final, its level percents, and the share in Alto o Muy alto;
+    plus the categorías where someone reached Medio or above."""
     rows = []
     for row in ctx.data.participation:
-        counts = dict(row.counts)
-        if not any(counts.get(lvl) for lvl in text.RECOMMENDED):
+        if not row.responded:
             continue
         pct = text.row_percents(row)
         rows.append(
@@ -254,6 +290,7 @@ def _area(ctx):
                 "row": row,
                 "levels": [(lvl, pct[lvl]) for lvl in c.NDR_ORDER if lvl in pct],
                 "high_share": text.high_share_text(row),
+                "elevated": text.elevated_categorias(row),
             }
         )
     return {"rows": rows, "legend": LEGEND}
@@ -265,6 +302,7 @@ def _guia1(ctx):
         return {}
     return {
         "lead": text.guia1_lead(data.guia1),
+        "referral": text.guia1_referral(data.guia1),
         "areas": [
             {
                 "label": a.label,
@@ -280,6 +318,7 @@ def _categoria(ctx):
     data = ctx.data
     return {
         **_finding(text.categoria_finding, data.categoria_distribution),
+        "reference": _reference(ctx, "Calificación por categoría"),
         "rows": data.categoria_distribution,
         "legend": LEGEND,
     }
@@ -288,19 +327,15 @@ def _categoria(ctx):
 def _dominio(ctx):
     data = ctx.data
     groups = [
-        {
-            "label": cat.label,
-            "rows": [
-                {"dist": dom, "recommendations": text.recommendations(dom)}
-                for dom in cat.children
-            ],
-        }
+        {"label": cat.label, "rows": list(cat.children)}
         for cat in data.categoria_distribution
     ]
     rows = [d for cat in data.categoria_distribution for d in cat.children]
     return {
         **_finding(text.dominio_finding, rows),
+        "reference": _reference(ctx, "Calificación por dominio"),
         "groups": groups,
+        "recommendations": text.recommendation_list(rows),
         "legend": LEGEND,
     }
 
@@ -360,6 +395,13 @@ REGISTRY = (
     ),
     Section(
         "poblacion", "Selección de la población", _T + "_poblacion.html", _poblacion
+    ),
+    Section(
+        "clasificacion",
+        "Clasificación de ítems",
+        _T + "_clasificacion.html",
+        _clasificacion,
+        break_before=True,
     ),
     Section(
         "resultados",

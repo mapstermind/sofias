@@ -145,60 +145,77 @@ from data, **A** = written by the Administrador, **F** = fixed text.
 4. **Selección de la población** (G) — the guías applied (Guía I with Guía II
    for `small`, Guía III for `large`), the application period, then on their
    own lines *Trabajadores registrados* and *Cuestionarios respondidos* with the
-   participation percent.
+   participation percent, then a legend saying whether the respondents reach the
+   minimum representative sample (`representativeness`), with no counts and a
+   placeholder for the norm's section (*[sección X de la NOM-035]*). The minimum
+   is `representative_minimum` over the registered workers, the function behind
+   the dashboard's *Mínimo representativo* card.
    The period is the span of the scored questionnaires' completion dates
    (`period_span`) and is printed only when there is one. It makes no claim
    about who was invited.
-5. **Resultados**
+5. **Clasificación de ítems** (G from the scoring constants, for the applied
+   guía only) — the categoría → dominio → dimensión → ítem table and the
+   answer-option scoring table.
+6. **Resultados**
    1. *Características de quienes respondieron* — sex and age band.
    2. *Participación por área* — a table of each área and how many of its
-      workers responded. It shows no result: those follow from 5.3 on.
-   3. *Calificación final* — distribution by level.
-   4. *Resultados por categoría* — distribution by level per categoría.
-   5. *Resultados por dominio* — per dominio, grouped under its categoría: its
-      recommendations, then its distribution by level. For each of Medio, Alto
-      and Muy alto that at least one worker reached in the dominio, a
-      dominio-tier badge and the recommendations-matrix text for that dominio
-      and level (G); a dominio with no worker at those levels shows only its
-      chart.
+      workers responded. It shows no result: those follow from 6.3 on.
+   3. *Calificación final* — its finding, a pointer to the method, and the
+      distribution by level.
+   4. *Resultados por categoría* — its finding, a pointer to the method, and the
+      distribution by level per categoría.
+   5. *Resultados por dominio* — its finding, a pointer to the method, the
+      distribution by level per dominio grouped under its categoría, and, at the
+      end, *Recomendaciones*: one list with one entry per dominio, each a
+      dominio-tier badge for the highest of Medio, Alto and Muy alto that at
+      least one worker reached in that dominio, the dominio's name and the
+      recommendations-matrix text for that dominio and level (G). A dominio
+      with no worker at those levels has no entry.
 
    Each subject is named once: the section's heading, a categoría's `h4` or a
-   dominio's label. Its blocks are captioned by what they show,
-   *Recomendaciones* and *Distribución por nivel* (`report-caption`).
-   6. *Resultados por área* — the áreas where at least one worker's
-      calificación final is Medio, Alto or Muy alto, as the results dashboard's
-      *Por área* draws them: the área's name, a bar of the calificación final
-      split by level with the five level percents beneath, and the share in
-      Alto o Muy alto on the right. A sentence opens the section — *Solo se
-      listan las áreas en las que al menos una persona obtuvo un nivel de riesgo
-      Medio, Alto o Muy alto.* — then the caption *Calificación final, en Alto o
-      Muy alto a la derecha.*, the rows and the level legend. When no área
-      qualifies it says *Ninguna área presenta niveles de riesgo Medio, Alto o
-      Muy alto.*
+   dominio's label. Its blocks are captioned by what they show
+   (*Distribución por nivel*, `report-caption`).
+   6. *Resultados por área* — every área with respondents, as the results
+      dashboard's *Por área* draws them: the área's name, a bar of the
+      calificación final split by level with the five level percents beneath,
+      and the share in Alto o Muy alto on the right. Under the row, when at
+      least one worker reached Medio, Alto or Muy alto in a categoría, *Categorías
+      en Medio o superior* and one chip per categoría, marked in the color of
+      the highest level reached and naming it; an área with none has no chips. The section opens with the caption
+      *Calificación final, en Alto o Muy alto a la derecha.* and closes with the
+      level legend.
    7. *Guía I* — a lead sentence giving how many respondents lived a severe
-      traumatic event (*ATS*: event, requiring support or not) and their share;
-      the company's three outcomes (*No se identificó la presencia de un ATS* /
-      *Han sido sujetos a un ATS* / *Requieren apoyo psicológico*); then, after
+      traumatic event (*ATS*) and their share; the company's two groups (*No han
+      sido sujetos a un ATS* / *Han sido sujetos a un ATS*, the second
+      including everyone referred) in `split_bar`, each segment printing its
+      percent, with a 0 / 50 / 100 % scale and a key of percent and count; a
+      footnote marked † on the second group gives *N personas deben ser
+      canalizadas para recibir valoración clínica*, a count with no percent; then, after
       *Sobre el total de encuestas aplicadas (n), se obtuvieron los siguientes
-      resultados:*, a table per área with the share without an ATS, the share
-      subjected to one without requiring support, and the number who require
-      psychological support. No names appear.
-6. **Criterios de acción** (F, from `action_text`) — the norm's verbatim action
+      resultados:*, a table per área with the share in each group and the number
+      of people who must be referred. No names appear.
+7. **Criterios de acción** (F, from `action_text`) — the norm's verbatim action
    criteria, only for the levels that at least one worker reached in the final
    score or in any categoría or dominio.
-7. **Recomendaciones adicionales** (A) — present only when the Administrador
+8. **Recomendaciones adicionales** (A) — present only when the Administrador
    wrote some; otherwise the section is left out and the ones after it close
    up.
-8. **Conclusiones** (A).
-9. **Responsables** — the client's signatories, then under *Implementación
-   externa y apoyo logístico* the company's `name`, the evaluator and their
-   cédula, and the confidentiality notice (F) with the company's `name` filled
-   in.
-10. **Anexo** — glossary and Ley Federal del Trabajo articles 43 and 473–475
+9. **Conclusiones** (A).
+10. **Responsables** — the client's signatories, then under *Implementación
+    externa y apoyo logístico* the company's `name`, the evaluator and their
+    cédula, and the confidentiality notice (F) with the company's `name` filled
+    in.
+11. **Anexo** — glossary and Ley Federal del Trabajo articles 43 and 473–475
     (F), and *Método utilizado* (G from the scoring constants, for the applied
-    guía only): the categoría → dominio → dimensión → ítem table, the item
-    scoring-direction table, and the final, categoría and dominio threshold
-    tables.
+    guía only): the final, categoría and dominio threshold tables.
+
+Numbers above are those of a report with *Recomendaciones adicionales*; without
+that section the later ones close up by one. The pointers in 6.3 to 6.5 read
+*Los rangos que determinan cada nivel de riesgo se detallan en «Calificación
+final del cuestionario» (or *por categoría*, *por dominio*), sección N (Método
+utilizado).* and take N from the registry, never from the text. They are set as
+footnotes (`report-footnote`: small type, a short rule above, left-aligned) at the
+end of each section, above the *n* line.
 
 Each results section that has no scored questionnaire prints *Aún no hay cuestionarios valorados en esta encuesta.*
 
@@ -231,8 +248,10 @@ decided on the exact fractions.
 A list joins its last item with *y*, or *e* before an *i* sound.
 
 Findings name categorías and dominios only, never an área.
-`recommendations(dominio)` returns the level, its label and the matrix text for
-each recommended level the dominio row reached.
+`recommendation(dominio)` returns the level, its label and the matrix text for
+the highest recommended level the dominio row reached; `recommendation_list`
+gathers one per dominio for the end of 6.5. `method_reference` writes the
+pointers at the method, and `elevated_categorias` the line under an área in 6.6.
 
 ### Section registry
 
@@ -256,7 +275,8 @@ The snapshot stores **data**, not rendered output: `ReportData`
 variant and its label, the period label, registered, responded and
 participation, the computation date, the sex and age slices, the participation
 rows, the final and categoría distributions (dominios as their children), the
-área rows with their Guía I counts and the company's Guía I counts. `dump` and `load` round-trip exactly, so a draft and a
+área rows with their Guía I counts, the categorías each participation row
+reached Medio or above in, and the company's Guía I counts. `dump` and `load` round-trip exactly, so a draft and a
 published report render through the same dataclasses. Generated sentences, the
 levels for *Criterios de acción*, the recommendations matrix and fixed text
 render from the snapshot at view time, so a published report's figures never
@@ -268,7 +288,7 @@ snapshot's shape is not migrated; the report is unpublished and published again.
 The report is computed with the whole assignment and shows every área, however
 few workers it has: the small-group rule belongs to the results page, whose
 viewers are company users. It affects per-área content only: the participation
-table (5.2), the área rows (5.6) and the per-área Guía I table (5.7). Company-wide sections use the whole assignment.
+table (6.2), the área rows (6.6) and the per-área Guía I table (6.7). Company-wide sections use the whole assignment.
 
 ### Visual design
 
@@ -288,11 +308,11 @@ level from a categoría's at a glance.
 | Alto | `#F97316` | `#B5531F` |
 | Muy alto | `#EF4444` | `#7A1010` |
 
-Dominio marks — the 5.5 columns, the recommendation badges and left rules, the annex's dominio threshold headers — use the dominio
+Dominio marks — the 6.5 columns, the recommendation badges and left rules, the annex's dominio threshold headers — use the dominio
 tier; everything else uses the base tier. Categoría badges are tinted; dominio
 badges are solid, with white text on Bajo, Alto and Muy alto and `#111827` on
 Nulo and Medio. Every block of colored marks closes with the legend of its
-tier; 5.5's is headed *Dominios*.
+tier; 6.5's is headed *Dominios*.
 
 - **Type.** One family, Figtree, the application's typeface, for everything.
   Weight, size and measure tell the roles apart: headings at 600–700; prose
@@ -331,19 +351,20 @@ results page's partials, which carry filter, disclosure and fragment logic:
 
 | Section | Components |
 |---|---|
-| 5.1 Características | `stacked_bar` (sex), `column_chart` (age), stacked at full width |
-| 5.2 Participación | table: área, respondieron |
-| 5.3 Calificación final | `level_columns` (lg) |
-| 5.4 Categoría | `level_columns` (md) per categoría |
-| 5.5 Dominio | per dominio under its categoría: each recommendation as a solid dominio-tier badge and the matrix text with a left rule in the dominio tier, then `level_columns` (sm) in the dominio tier; always expanded; a *Dominios* legend |
-| 5.6 Por área | one row per área at Medio or above: name, `stacked_bar` of the calificación final with the level percents and swatches beneath, the Alto o Muy alto share; the NDR legend |
-| 5.7 Guía I | lead sentence, `stacked_bar` for the company, table per área (two shares and a count) |
-| 6 Criterios de acción | NDR badge and text, with a left rule in the level's color |
+| 5 Clasificación de ítems | numeric tables |
+| 6.1 Características | `stacked_bar` (sex), `column_chart` (age), stacked at full width |
+| 6.2 Participación | table: área, respondieron |
+| 6.3 Calificación final | `level_columns` (lg) |
+| 6.4 Categoría | `level_columns` (md) per categoría |
+| 6.5 Dominio | per dominio under its categoría: `level_columns` (sm) in the dominio tier; always expanded; a *Dominios* legend; at the end, each recommendation as a solid dominio-tier badge and the matrix text with a left rule in the dominio tier |
+| 6.6 Por área | one row per área: name, `stacked_bar` of the calificación final with the level percents and swatches beneath, the Alto o Muy alto share, and the categoría chips; the NDR legend |
+| 6.7 Guía I | lead sentence, `split_bar` for the company with the † referral footnote, table per área (two shares and a count) |
+| 7 Criterios de acción | NDR badge and text, with a left rule in the level's color |
 | Anexo, Método | numeric tables; threshold header cells carry a bar in each level's color — the dominio table in the dominio tier |
 
 ### On a phone
 
-One column at 360 px. A 5.6 row puts the área's name beside its Alto o Muy alto
+One column at 360 px. A 6.6 row puts the área's name beside its Alto o Muy alto
 share, with the bar and level percents below. The Guía I
 per-área table becomes stacked rows — one block per área, each value labelled. The two-column
 tables (Datos del centro de trabajo, Número de trabajadores) stay tables: they
@@ -376,13 +397,13 @@ Paged media (`report-print.css`):
   leaders and page numbers from `target-counter()`;
 - a new page after the portada and after the table of contents;
 - a new page for every section whose registry entry sets `break_before`:
-  *Principales actividades*, *Resultados*, 5.4 to 5.7, and every numbered
+  *Principales actividades*, *Clasificación de ítems*, *Resultados*, 6.4 to 6.7, and every numbered
   section from *Criterios de acción* to *Anexo* — so *Datos del centro de
   trabajo* and *Objetivo* share a page;
-- inside 5.5, each categoría's dominios are a `report-page-group`, and every
+- inside 6.5, each categoría's dominios are a `report-page-group`, and every
   group after the first starts a new page, so the first follows its section
-  heading; 5.4's categorías follow one another;
-- 5.3 as a whole, its heading, sentence and chart, stays on one page;
+  heading; 6.4's categorías follow one another;
+- 6.3 as a whole, its heading, sentence and chart, stays on one page;
 - charts, categoría groups, participation rows, criteria and
   table rows never split;
   table headers repeat;
@@ -451,14 +472,20 @@ the admin) with Spanish model metadata.
   company verdict; the report prints no score statistics.
   Reason: The norm assigns levels to workers only. Mean, median and range are
   not shared with the client; they stay on the results dashboard.
-- Decision: Criterios de acción and recommendations appear for every level any
-  worker reached.
+- Decision: Criterios de acción appear for every level any worker reached.
   Reason: The norm's analysis is per worker; a minimum share would hide
   individual workers at Muy alto.
-- Decision: A dominio's recommendations sit above its chart in 5.5, without a
-  share.
-  Reason: The reader meets the action beside the evidence for it, and the chart
-  directly below prints the share.
+- Decision: Recommendations close 6.5 as one list, one entry per dominio at the
+  highest of Medio, Alto and Muy alto it reached.
+  Reason: Recommendations between the charts break up the comparison the charts
+  invite, and the highest level's text already covers the lower ones.
+- Decision: Guía I shows two groups, and those referred are counted inside the
+  second.
+  Reason: The expert reads a result as "has lived an ATS or not"; the referral
+  is a subgroup, so it is a count under the second group, not a third share.
+- Decision: The item classification precedes the results.
+  Reason: The reader learns how items are grouped and scored before meeting the
+  figures built on them.
 - Decision: Rankings in generated findings use Alto plus Muy alto.
   Reason: The norm calls for a categoría and dominio analysis at both levels.
 - Decision: A finding prints the chart's largest-remainder percents and ranks

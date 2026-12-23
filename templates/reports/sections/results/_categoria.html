@@ -12,5 +12,6 @@
       {% include "reports/sections/results/_legend.html" with legend=c.legend %}
     </div>
   {% endfor %}
+  <p class="report-footnote">{{ c.reference }}</p>
   <p class="report-small">n = {{ data.final_distribution.n }} cuestionario{{ data.final_distribution.n|pluralize }} valorado{{ data.final_distribution.n|pluralize }}.</p>
 {% endif %}

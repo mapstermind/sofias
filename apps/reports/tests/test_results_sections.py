@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from django.template.loader import render_to_string
 
@@ -59,33 +61,44 @@ def test_participation_lists_only_who_responded_per_area(scored_assignment):
         assert absent not in section, absent
 
 
-def test_per_area_results_list_only_areas_at_medio_or_above(scored_assignment):
+def test_per_area_results_list_every_area_with_respondents(scored_assignment):
     section = _slice(_html(Report(assignment=scored_assignment)), "resultadosarea")
-    # Operaciones is Alto; Ventas (Bajo) and Sin área (Nulo) are left out.
     rows = section.split("report-legend")[0].split('class="report-area-row"')[1:]
-    assert len(rows) == 1
-    assert "Operaciones" in rows[0]
-    assert "Ventas" not in section and "Sin área" not in section
-    assert "<svg" in rows[0]  # the stacked bar of the calificación final
-    assert rows[0].count("report-swatch--") == 5
-    assert 'class="report-area-risk"' in rows[0]
+    assert len(rows) == 3  # Operaciones, Ventas, Sin área
+    for name, row in zip(("Operaciones", "Ventas", "Sin área"), rows):
+        assert name in row
+        assert "<svg" in row  # the stacked bar of the calificación final
+        assert row.count('report-area-level"') == 5  # the five level percents
+        assert 'class="report-area-risk"' in row
     assert "respondi" not in section
     assert "Calificación final, en Alto o Muy alto a la derecha." in section
-    assert (
-        "Solo se listan las áreas en las que al menos una persona obtuvo un nivel "
-        "de riesgo Medio, Alto o Muy alto."
-    ) in section
+    assert "Solo se listan" not in section
     assert 'class="report-legend"' in section
     assert "report-group-label" not in section  # no per-área categoría charts
 
 
-def test_per_area_results_empty_state(company, nom035_survey, make_area):
-    from apps.nom035.tests.factories import make_assignment, make_score
+def test_only_areas_with_a_categoria_at_medio_or_above_get_the_line(scored_assignment):
+    section = _slice(_html(Report(assignment=scored_assignment)), "resultadosarea")
+    rows = section.split("report-legend")[0].split('class="report-area-row"')[1:]
+    ambiente = cfg.group_label(cfg.CAT_AMBIENTE)
+    ops, ventas, sin_area = rows
+    assert "Categorías en Medio o superior" in ops
+    chip = ops.split('class="report-chip ')[1].split("</span></span>")[0]
+    assert chip.startswith("report-chip--alto")  # Operaciones reached Alto
+    assert ambiente in chip and chip.endswith(">Alto")
+    assert "report-area-note" not in ventas  # Bajo only
+    assert "report-area-note" not in sin_area
+    assert section.count('class="report-area-note"') == 1
 
-    assignment = make_assignment(company, nom035_survey)
-    make_score(assignment, final_ndr=c.NDR_BAJO)
-    section = _slice(_html(Report(assignment=assignment)), "resultadosarea")
-    assert "Ninguna área presenta niveles de riesgo Medio, Alto o Muy alto." in section
+
+def test_per_area_results_empty_state(company, nom035_survey):
+    from apps.nom035.tests.factories import make_assignment
+
+    section = _slice(
+        _html(Report(assignment=make_assignment(company, nom035_survey))),
+        "resultadosarea",
+    )
+    assert "Aún no hay cuestionarios valorados" in section
     assert "report-area-row" not in section
 
 
@@ -141,23 +154,33 @@ def test_a_categoria_block_names_its_categoria_once(scored_assignment):
         assert "Distribución por nivel" in block
 
 
-def test_a_dominio_block_opens_with_its_recommendations(scored_assignment):
+def test_dominio_charts_run_without_recommendations_between_them(scored_assignment):
+    section = _slice(_html(Report(assignment=scored_assignment)), "resultadosdominio")
+    charts = section.split('<h4 class="report-h4">Recomendaciones</h4>')[0]
+    assert "report-criterion" not in charts
+    assert "Recomendaciones" not in charts
+
+
+def test_recommendations_close_the_dominio_section_once_each(scored_assignment):
+    section = _slice(_html(Report(assignment=scored_assignment)), "resultadosdominio")
+    assert section.count("Recomendaciones") == 1
+    end = section.split('<h4 class="report-h4">Recomendaciones</h4>')[1]
+    assert RECOMMENDATIONS[cfg.DOM_CONDICIONES][c.NDR_ALTO] in end
+    assert RECOMMENDATIONS[cfg.DOM_CONDICIONES][c.NDR_MEDIO] not in end
+    assert "report-badge--dom-alto" in end
+    texts = [m for m in re.findall(r'report-prose">([^<]+)</p>', end)]
+    assert len(texts) == len(set(texts))
+
+
+def test_the_results_point_at_the_method_by_registry_number(scored_assignment):
     html = _html(Report(assignment=scored_assignment))
-    section = _slice(html, "resultadosdominio")
-    blocks = _blocks(section, "report-group report-group--nested")
-    by_label = {
-        b.split('<p class="report-group-label">')[1].split("</p>")[0]: b for b in blocks
-    }
-    condiciones = by_label["Condiciones en el ambiente de trabajo"]
-    assert condiciones.index("Recomendaciones") < condiciones.index(
-        "Distribución por nivel"
-    )
-    assert RECOMMENDATIONS[cfg.DOM_CONDICIONES][c.NDR_ALTO] in condiciones
-    assert "report-badge--dom-alto" in condiciones
-    assert " en Alto" not in condiciones  # the chart below prints the share
-    for label, block in by_label.items():
-        if "report-badge--dom-" not in block:
-            assert "Recomendaciones" not in block, label
+    number = re.search(r'id="sec-anexo".*?report-num">(\d+)<', html, re.S).group(1)
+    for key, sub in (
+        ("resultadosfinal", "Calificación final del cuestionario"),
+        ("resultadoscategoria", "Calificación por categoría"),
+        ("resultadosdominio", "Calificación por dominio"),
+    ):
+        assert f"«{sub}», sección {number} (Método utilizado)." in _slice(html, key)
 
 
 def test_a_dominio_block_names_its_dominio_once(scored_assignment):
@@ -173,7 +196,9 @@ def test_a_dominio_block_names_its_dominio_once(scored_assignment):
 def test_the_final_score_is_named_once(scored_assignment):
     html = _html(Report(assignment=scored_assignment))
     section = _slice(html, "resultadosfinal")
-    assert section.count("Calificación final") == 1
+    # The pointer to the method names the annex's subsection, not this one.
+    own = section.replace("«Calificación final del cuestionario»", "")
+    assert own.count("Calificación final") == 1
 
 
 def test_perfil_is_titled_by_who_responded(scored_assignment):
@@ -209,6 +234,7 @@ def test_guia1_section_leads_with_the_ats_cases(guia1_assignment):
         "Acontecimiento Traumático Severo, lo que representa el 40\u00a0%."
     )
     chart = section.index("<svg")
+    assert "1 persona debe ser canalizada para recibir valoración clínica." in section
     intro = section.index(
         "Sobre el total de encuestas aplicadas (5), se obtuvieron los siguientes "
         "resultados:"
@@ -218,13 +244,10 @@ def test_guia1_section_leads_with_the_ats_cases(guia1_assignment):
 
 def test_guia1_section_uses_the_new_labels(guia1_assignment):
     section = _slice(_html(Report(assignment=guia1_assignment)), "resultadosguia1")
-    for label in (
-        "No se identificó la presencia de un ATS",
-        "Han sido sujetos a un ATS",
-        "Requieren apoyo psicológico",
-    ):
+    for label in ("No han sido sujetos a un ATS", "Han sido sujetos a un ATS"):
         assert label in section
-    assert "valoración clínica" not in section
+    assert "apoyo psicológico" not in section
+    assert "No se identificó" not in section
     assert "Sin acontecimiento" not in section
 
 
@@ -233,14 +256,14 @@ def test_guia1_table_gives_shares_and_the_count_needing_support(guia1_assignment
     head = section.split("<thead>")[1].split("</thead>")[0]
     assert [h.split(">")[-1] for h in head.split("</th>")[:-1]] == [
         "Área",
-        "Sin presencia de un ATS",
-        "Sujetos a un ATS",
-        "Requieren apoyo psicológico",
+        "No han sido sujetos a un ATS",
+        "Han sido sujetos a un ATS",
+        "Deben ser canalizados para recibir valoración clínica",
     ]
     body = section.split("<tbody>")[1]
     ops = body.split('<th scope="row">Operaciones</th>')[1].split("</tr>")[0]
     cells = [c.split(">")[-1] for c in ops.split("</td>")[:-1]]
-    assert cells == ["50\u00a0%", "25\u00a0%", "1"]
+    assert cells == ["50\u00a0%", "50\u00a0%", "1"]
     ventas = body.split('<th scope="row">Ventas</th>')[1].split("</tr>")[0]
     assert [c.split(">")[-1] for c in ventas.split("</td>")[:-1]] == [
         "100\u00a0%",
