@@ -7,5 +7,4 @@
   <div class="report-chart">{% stacked_bar data.sex unit="persona" legend=True %}</div>
   <h4 class="report-h4">Edad</h4>
   <div class="report-chart">{% column_chart data.age unit="persona" %}</div>
-  <p class="report-small">n = {{ data.responded }} cuestionario{{ data.responded|pluralize }} valorado{{ data.responded|pluralize }}.</p>
 {% endif %}
