@@ -206,7 +206,7 @@ def _actividades(ctx):
             (label, value)
             for label, value in (
                 ("Presencial", r.headcount_in_person),
-                ("Home office", r.headcount_home_office),
+                ("Teletrabajo", r.headcount_home_office),
                 ("Híbrido", r.headcount_hybrid),
             )
             if value is not None
