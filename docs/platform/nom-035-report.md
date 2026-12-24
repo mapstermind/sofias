@@ -352,7 +352,7 @@ results page's partials, which carry filter, disclosure and fragment logic:
 | Section | Components |
 |---|---|
 | 5 Clasificación de ítems | numeric tables |
-| 6.1 Características | `stacked_bar` (sex), `column_chart` (age), stacked at full width |
+| 6.1 Características | `split_bar` (sex), `column_chart` (age), stacked at full width |
 | 6.2 Participación | table: área, respondieron |
 | 6.3 Calificación final | `level_columns` (lg) |
 | 6.4 Categoría | `level_columns` (md) per categoría |

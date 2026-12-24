@@ -344,11 +344,18 @@ def _dominio(ctx):
 
 _R = _T + "results/"
 
+
+def _perfil(ctx) -> dict:
+    """Sex parts for the bar; *Sin dato* is listed only when someone is in it."""
+    return {"sex": [s for s in ctx.data.sex if s.value or s.key != "none"]}
+
+
 RESULTS_CHILDREN = (
     Section(
         "resultados.perfil",
         "Características de quienes respondieron",
         _R + "_perfil.html",
+        _perfil,
     ),
     Section(
         "resultados.participacion",
