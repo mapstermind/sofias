@@ -53,7 +53,7 @@ def test_the_empty_roster_offers_to_clear_its_filters(
     client, make_user_with_profile, company, bootstrap_groups
 ):
     viewer = make_user_with_profile(email="exec@example.com", company=company)
-    viewer.groups.add(bootstrap_groups["Principal Exec"])
+    viewer.groups.add(bootstrap_groups["Ejecutivo principal"])
     client.force_login(viewer)
     html = client.get("/tablero-empresa/colaboradores/?q=zzzz-nadie").content.decode()
     assert "Ningún colaborador coincide con la búsqueda o los filtros." in html

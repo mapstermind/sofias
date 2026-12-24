@@ -1,10 +1,8 @@
 """The four authorization groups, named once.
 
-`auth.Group.name` is the stored lookup key and stays English: it is matched by
-string in several places and is an accepted value of the CSV importer's `group`
-column, so renaming it is a behavior change rather than a presentation one (see
-`docs/internal/open-findings.md` #1). What is Spanish is the label shown to a
-user.
+`auth.Group.name` is the stored lookup key and also what a user reads. It is
+matched by string in permission checks and accepted as a value of the CSV
+importer's `group` column, so take it from these constants.
 
 Not to be confused with `accounts.models.Role`, the unmanaged sentinel model
 that hosts the project's custom permissions. That is where a permission is
@@ -13,25 +11,32 @@ declared; this is where the groups that bundle them are named.
 
 from dataclasses import dataclass
 
+ADMIN = "Administrador"
+PRINCIPAL_EXEC = "Ejecutivo principal"
+SECONDARY_EXEC = "Ejecutivo secundario"
+EMPLOYEE = "Empleado"
+
 
 @dataclass(frozen=True)
 class RoleDefinition:
     name: str
     """`auth.Group.name` — the stored value, matched by string."""
 
-    label: str
-    """What a user reads. Singular, because it names one person's role."""
-
     slug: str
     """The value this role takes in a URL's `rol` parameter."""
+
+    @property
+    def label(self) -> str:
+        """What a user reads. Singular, because it names one person's role."""
+        return self.name
 
 
 # Declaration order is display order: most authority first.
 ROLES: tuple[RoleDefinition, ...] = (
-    RoleDefinition("Admins", "Administrador", "administrador"),
-    RoleDefinition("Principal Exec", "Ejecutivo principal", "ejecutivo-principal"),
-    RoleDefinition("Secondary Exec", "Ejecutivo secundario", "ejecutivo-secundario"),
-    RoleDefinition("Employees", "Empleado", "empleado"),
+    RoleDefinition(ADMIN, "administrador"),
+    RoleDefinition(PRINCIPAL_EXEC, "ejecutivo-principal"),
+    RoleDefinition(SECONDARY_EXEC, "ejecutivo-secundario"),
+    RoleDefinition(EMPLOYEE, "empleado"),
 )
 
 ROLE_NAMES: tuple[str, ...] = tuple(role.name for role in ROLES)

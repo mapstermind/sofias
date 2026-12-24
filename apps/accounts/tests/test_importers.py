@@ -29,7 +29,7 @@ class TestImportUsersFromCSV:
                     {
                         "email": "ana@example.com",
                         "company_reference_code": company.reference_code,
-                        "group": "Employees",
+                        "group": "Empleado",
                         "auth_method": "otp",
                     }
                 ]
@@ -42,7 +42,7 @@ class TestImportUsersFromCSV:
         assert user.username == "ana"
         assert user.has_usable_password() is False
         assert user.must_change_password is False
-        assert user.groups.filter(name="Employees").exists()
+        assert user.groups.filter(name="Empleado").exists()
         assert profile.company == company
         assert profile.is_activated is False
 
@@ -57,7 +57,7 @@ class TestImportUsersFromCSV:
                     {
                         "email": "blank@example.com",
                         "company_reference_code": company.reference_code,
-                        "group": "Employees",
+                        "group": "Empleado",
                         "auth_method": "otp",
                     }
                 ]
@@ -82,7 +82,7 @@ class TestImportUsersFromCSV:
                     {
                         "email": "bea@example.com",
                         "company_reference_code": company.reference_code,
-                        "group": "Employees",
+                        "group": "Empleado",
                         "auth_method": "password",
                     }
                 ]
@@ -111,7 +111,7 @@ class TestImportUsersFromCSV:
                     {
                         "email": "otp-only@example.com",
                         "company_reference_code": company.reference_code,
-                        "group": "Employees",
+                        "group": "Empleado",
                         "auth_method": "otp",
                     }
                 ]
@@ -127,7 +127,7 @@ class TestImportUsersFromCSV:
     def test_missing_required_header_raises_error(self):
         with pytest.raises(ValueError, match="company_reference_code"):
             import_users_from_csv(
-                "email,group,auth_method\nana@example.com,Employees,otp\n"
+                "email,group,auth_method\nana@example.com,Empleado,otp\n"
             )
 
     def test_skips_duplicate_email(self, make_user, make_company, bootstrap_groups):
@@ -140,7 +140,7 @@ class TestImportUsersFromCSV:
                     {
                         "email": "dupe@example.com",
                         "company_reference_code": company.reference_code,
-                        "group": "Employees",
+                        "group": "Empleado",
                         "auth_method": "otp",
                     }
                 ]
@@ -162,19 +162,19 @@ class TestImportUsersFromCSV:
                     {
                         "email": "valid@example.com",
                         "company_reference_code": company.reference_code,
-                        "group": "Employees",
+                        "group": "Empleado",
                         "auth_method": "otp",
                     },
                     {
                         "email": "invalid@example.com",
                         "company_reference_code": "XXXXX",
-                        "group": "Employees",
+                        "group": "Empleado",
                         "auth_method": "otp",
                     },
                     {
                         "email": "bad-auth@example.com",
                         "company_reference_code": company.reference_code,
-                        "group": "Employees",
+                        "group": "Empleado",
                         "auth_method": "magic",
                     },
                 ]
@@ -199,7 +199,7 @@ class TestImportUsersFromCSV:
                     {
                         "email": "sam@example.com",
                         "company_reference_code": company.reference_code,
-                        "group": "Employees",
+                        "group": "Empleado",
                         "auth_method": "otp",
                     }
                 ]
@@ -219,7 +219,7 @@ class TestImportUsersFromCSV:
                     {
                         "email": "report@example.com",
                         "company_reference_code": company.reference_code,
-                        "group": "Employees",
+                        "group": "Empleado",
                         "auth_method": "otp",
                     }
                 ]
@@ -240,7 +240,7 @@ class TestImportUsersFromCSV:
                     {
                         "email": "digits@example.com",
                         "company_reference_code": company.reference_code,
-                        "group": "Employees",
+                        "group": "Empleado",
                         "auth_method": "password",
                     }
                 ]
@@ -261,13 +261,13 @@ class TestImportUsersFromCSV:
                     {
                         "email": "first-password@example.com",
                         "company_reference_code": company.reference_code,
-                        "group": "Employees",
+                        "group": "Empleado",
                         "auth_method": "password",
                     },
                     {
                         "email": "second-password@example.com",
                         "company_reference_code": company.reference_code,
-                        "group": "Employees",
+                        "group": "Empleado",
                         "auth_method": "password",
                     },
                 ]
@@ -312,7 +312,7 @@ class TestImportUsersFromCSV:
         make_area(company, name="Sistemas")
         csv_text = (
             "email,company_reference_code,group,auth_method,area,first_name,unidad\n"
-            f"extra@x.mx,{company.reference_code},Employees,otp,Sistemas,Ana,X\n"
+            f"extra@x.mx,{company.reference_code},Empleado,otp,Sistemas,Ana,X\n"
         )
 
         result = import_users_from_csv(csv_text)

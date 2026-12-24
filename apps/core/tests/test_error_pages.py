@@ -28,7 +28,7 @@ def test_a_refused_page_gets_the_403_page(
     client, make_user_with_profile, company, bootstrap_groups
 ):
     viewer = make_user_with_profile(email="exec@example.com", company=company)
-    viewer.groups.add(bootstrap_groups["Principal Exec"])
+    viewer.groups.add(bootstrap_groups["Ejecutivo principal"])
     client.force_login(viewer)
     response = client.get("/empresas/")
     assert response.status_code == 403

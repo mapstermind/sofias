@@ -32,7 +32,7 @@ def dashboard(client, make_company, make_user_with_profile, bootstrap_groups):
         first_name="Laura",
         paternal_last_name="Torres",
     )
-    viewer.groups.add(bootstrap_groups["Principal Exec"])
+    viewer.groups.add(bootstrap_groups["Ejecutivo principal"])
     client.force_login(viewer)
 
     response = client.get(DASHBOARD_URL)

@@ -47,7 +47,7 @@ def respondent(client, company, make_user_with_profile, bootstrap_groups):
     profile or group would 404 out of every test in this module.
     """
     user = make_user_with_profile(email="respondent@example.com", company=company)
-    user.groups.add(bootstrap_groups["Employees"])
+    user.groups.add(bootstrap_groups["Empleado"])
     client.force_login(user)
     return user
 
@@ -375,7 +375,7 @@ class TestVariantPresentation:
     ):
         a = self._assignment(variant_survey, company, "small")
         user = make_user_with_profile(email="emp@x.com", company=company)
-        user.groups.add(bootstrap_groups["Employees"])
+        user.groups.add(bootstrap_groups["Empleado"])
         client.force_login(user)
         # Trigger = No hides f1; answer the visible questions only.
         from apps.surveys.models import Question
@@ -482,7 +482,7 @@ class TestCompanyScoping:
         self, client, active_assignment, make_user, bootstrap_groups
     ):
         stray = make_user(email="sinperfil@example.com")
-        stray.groups.add(bootstrap_groups["Employees"])
+        stray.groups.add(bootstrap_groups["Empleado"])
         client.force_login(stray)
 
         response = client.get(_survey_url(active_assignment.pk))
@@ -494,7 +494,7 @@ class TestCompanyScoping:
         self, client, active_assignment, make_user_with_profile, bootstrap_groups
     ):
         stray = make_user_with_profile(email="sinempresa@example.com", company=None)
-        stray.groups.add(bootstrap_groups["Employees"])
+        stray.groups.add(bootstrap_groups["Empleado"])
         client.force_login(stray)
 
         response = client.get(_survey_url(active_assignment.pk))
@@ -505,9 +505,9 @@ class TestCompanyScoping:
     def test_admin_cannot_open_a_survey(
         self, client, active_assignment, make_user, bootstrap_groups
     ):
-        """Admins hold no `can_take_assigned_surveys` and answer no surveys."""
+        """Administradores hold no `can_take_assigned_surveys` and answer no surveys."""
         admin = make_user(email="admin@example.com")
-        admin.groups.add(bootstrap_groups["Admins"])
+        admin.groups.add(bootstrap_groups["Administrador"])
         client.force_login(admin)
 
         response = client.get(_survey_url(active_assignment.pk))
@@ -519,7 +519,7 @@ class TestCompanyScoping:
         self, client, active_assignment, make_user, bootstrap_groups
     ):
         admin = make_user(email="admin2@example.com")
-        admin.groups.add(bootstrap_groups["Admins"])
+        admin.groups.add(bootstrap_groups["Administrador"])
         client.force_login(admin)
 
         response = client.post(_autosave_url(active_assignment.pk), {})

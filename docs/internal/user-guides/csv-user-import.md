@@ -25,13 +25,13 @@ The file has four columns, all required on every row:
 | `group` | The role, written exactly as below — capitalization and spaces included. |
 | `auth_method` | `otp` or `password`. |
 
-| `group` | Role |
+| `group` | Who it is for |
 |---|---|
-| `Principal Exec` | Ejecutivo principal |
-| `Secondary Exec` | Ejecutivo secundario |
-| `Employees` | Empleado |
+| `Ejecutivo principal` | The company's main executive |
+| `Ejecutivo secundario` | The company's secondary executive |
+| `Empleado` | Everyone who only answers surveys |
 
-`Admins` also exists, but it is for platform operators, who are created by hand ([`user-onboarding.md`](user-onboarding.md#adding-another-operator)), never imported.
+`Administrador` also exists, but it is for platform operators, who are created by hand ([`user-onboarding.md`](user-onboarding.md#adding-another-operator)), never imported.
 
 **`auth_method`:**
 
@@ -50,10 +50,10 @@ The file has four columns, all required on every row:
 
 ```csv
 email,company_reference_code,group,auth_method
-direccion@empresa.com,A1B2C,Principal Exec,otp
-rh@empresa.com,A1B2C,Secondary Exec,otp
-ana.lopez@empresa.com,A1B2C,Employees,otp
-carlos.ruiz@empresa.com,A1B2C,Employees,password
+direccion@empresa.com,A1B2C,Ejecutivo principal,otp
+rh@empresa.com,A1B2C,Ejecutivo secundario,otp
+ana.lopez@empresa.com,A1B2C,Empleado,otp
+carlos.ruiz@empresa.com,A1B2C,Empleado,password
 ```
 
 ## Uploading

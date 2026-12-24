@@ -89,7 +89,7 @@ def survey_page(
     below passes vacuously against an empty page.
     """
     user = make_user_with_profile(email="respondent@example.com", company=company)
-    user.groups.add(bootstrap_groups["Employees"])
+    user.groups.add(bootstrap_groups["Empleado"])
     client.force_login(user)
 
     response = client.get(_survey_url(active_assignment.pk))

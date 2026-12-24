@@ -322,7 +322,7 @@ class TestCompanyDashboardView:
         activation flow. The card belongs to members of the company on screen.
         """
         admin = make_user(email="admin@example.com", is_superuser=True, is_staff=True)
-        admin.groups.add(bootstrap_groups["Admins"])
+        admin.groups.add(bootstrap_groups["Administrador"])
         client.force_login(admin)
 
         url = f"/empresas/{active_assignment.company.reference_code}/"
@@ -339,7 +339,7 @@ class TestCompanyDashboardView:
         exec_user = make_user_with_profile(
             email="exec@example.com", company=active_assignment.company
         )
-        exec_user.groups.add(bootstrap_groups["Principal Exec"])
+        exec_user.groups.add(bootstrap_groups["Ejecutivo principal"])
         client.force_login(exec_user)
 
         response = client.get("/tablero-empresa/")
@@ -364,7 +364,7 @@ class TestHomeViewRouting:
         self, client, make_user, bootstrap_groups
     ):
         user = make_user()
-        user.groups.add(bootstrap_groups["Admins"])
+        user.groups.add(bootstrap_groups["Administrador"])
         client.force_login(user)
         response = client.get(self.URL)
         assert response.status_code == 302
@@ -374,7 +374,7 @@ class TestHomeViewRouting:
         self, client, make_user_with_profile, make_company, bootstrap_groups
     ):
         user = make_user_with_profile(email="emp@example.com", company=make_company())
-        user.groups.add(bootstrap_groups["Employees"])
+        user.groups.add(bootstrap_groups["Empleado"])
         client.force_login(user)
         response = client.get(self.URL)
         assert response.status_code == 302
@@ -389,7 +389,7 @@ class TestEmployeeSurveyListView:
 
     def _make_employee(self, make_user, bootstrap_groups, company=None):
         user = make_user()
-        user.groups.add(bootstrap_groups["Employees"])
+        user.groups.add(bootstrap_groups["Empleado"])
         if company is not None:
             profile, _ = UserProfile.objects.get_or_create(user=user)
             profile.company = company
@@ -427,7 +427,7 @@ class TestEmployeeSurveyListView:
         self, client, make_user, bootstrap_groups
     ):
         user = make_user()
-        user.groups.add(bootstrap_groups["Employees"])
+        user.groups.add(bootstrap_groups["Empleado"])
         client.force_login(user)
         response = client.get(self.URL)
         assert response.status_code == 302
@@ -437,7 +437,7 @@ class TestEmployeeSurveyListView:
         self, client, make_user, bootstrap_groups
     ):
         user = make_user()
-        user.groups.add(bootstrap_groups["Employees"])
+        user.groups.add(bootstrap_groups["Empleado"])
         UserProfile.objects.create(user=user, company=None)
         client.force_login(user)
         response = client.get(self.URL)
@@ -794,7 +794,7 @@ class TestCompanyEmployeeListView:
     ):
         company = make_company()
         ana = make_user_with_profile(email="ana@example.com", company=company)
-        ana.groups.add(bootstrap_groups["Employees"])
+        ana.groups.add(bootstrap_groups["Empleado"])
         viewer = self._make_viewer(make_user, company)
         client.force_login(viewer)
 
@@ -848,7 +848,7 @@ class TestCompanyEmployeeListView:
                     first_name=f"M{i}",
                     paternal_last_name="Pérez",
                 )
-                member.groups.add(bootstrap_groups["Employees"])
+                member.groups.add(bootstrap_groups["Empleado"])
             # Warm any per-process caches before counting.
             client.get(self.URL)
             with CaptureQueriesContext(connection) as ctx:
@@ -886,7 +886,7 @@ class TestCompanyEmployeeListView:
                     first_name=f"M{i}",
                     paternal_last_name="Pérez",
                 )
-                member.groups.add(bootstrap_groups["Employees"])
+                member.groups.add(bootstrap_groups["Empleado"])
             # Warm any per-process caches before counting.
             client.get(self.URL, {"rol": "empleado"})
             with CaptureQueriesContext(connection) as ctx:
@@ -1292,7 +1292,7 @@ class TestCompanyEmployeeListView:
             email="ana@example.com",
             company=company,
         )
-        ana.groups.add(bootstrap_groups["Principal Exec"])
+        ana.groups.add(bootstrap_groups["Ejecutivo principal"])
         viewer = self._make_viewer(make_user, company)
         client.force_login(viewer)
 

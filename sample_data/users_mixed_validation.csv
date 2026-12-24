@@ -1,9 +1,9 @@
 email,company_reference_code,group,auth_method
-nuevo.valido@acme.mx,ACME1,Employees,otp
-duplicado@acme.mx,ACME1,Employees,password
-duplicado@acme.mx,ACME1,Employees,otp
-fulano@empresa.mx,ZZZZZ,Employees,otp
+nuevo.valido@acme.mx,ACME1,Empleado,otp
+duplicado@acme.mx,ACME1,Empleado,password
+duplicado@acme.mx,ACME1,Empleado,otp
+fulano@empresa.mx,ZZZZZ,Empleado,otp
 mengano@acme.mx,ACME1,Managers,otp
-correo-invalido,ACME1,Employees,otp
-zutano@acme.mx,ACME1,Employees,
-perengano@acme.mx,ACME1,Employees,magic
+correo-invalido,ACME1,Empleado,otp
+zutano@acme.mx,ACME1,Empleado,
+perengano@acme.mx,ACME1,Empleado,magic

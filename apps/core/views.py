@@ -13,7 +13,7 @@ from django.views.generic import TemplateView
 
 from apps.accounts.demographics import AGE_BANDS
 from apps.accounts.models import Company, CompanyArea, CompanyLocation, UserProfile
-from apps.accounts.roles import ROLES, labels_for_names
+from apps.accounts.roles import ADMIN, ROLES, labels_for_names
 from apps.core import (
     results_page,
     roster,
@@ -74,7 +74,7 @@ def _progress_entry(assignment, modules, nominal_total, answers_by_qid, status):
 class HomeView(LoginRequiredMixin, View):
     def get(self, request):
         user = request.user
-        if user.groups.filter(name="Admins").exists():
+        if user.groups.filter(name=ADMIN).exists():
             return redirect("core:company_list")
         if user.has_perm("accounts.can_view_dashboard"):
             return redirect("core:company_dashboard")
@@ -206,7 +206,7 @@ class CompanyDashboardView(LoginRequiredMixin, View):
         # not just the permission: any superuser satisfies
         # `perms.accounts.can_take_assigned_surveys` in a template whatever their
         # group, and the card would then lead to a page
-        # `apps.surveys.views._respondent_company` turns them away from. Admins
+        # `apps.surveys.views._respondent_company` turns them away from. Administradores
         # hold no profile and answer no surveys.
         viewer_profile = getattr(request.user, "profile", None)
         can_take_surveys = (
@@ -815,7 +815,7 @@ class CompanyResultsFragmentView(CompanyResultsView):
 class StyleguideView(TemplateView):
     """Every component in every state (/estilos/).
 
-    Shown to Admins, superusers, or anyone under DEBUG. Everyone else gets a
+    Shown to Administradores, superusers, or anyone under DEBUG. Everyone else gets a
     404, which does not advertise the page.
     """
 

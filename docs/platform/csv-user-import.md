@@ -51,8 +51,8 @@ Example:
 
 ```csv
 email,company_reference_code,group,auth_method
-ana.lopez@empresa.com,A1B2C,Employees,otp
-maria.santos@empresa.com,A1B2C,Employees,password
+ana.lopez@empresa.com,A1B2C,Empleado,otp
+maria.santos@empresa.com,A1B2C,Empleado,password
 ```
 
 Header names are part of the public import contract. Because every header is required, a misspelled one (`Email`, `grupo`) rejects the whole file with a message naming what is missing, rather than silently importing rows with a field unset.
