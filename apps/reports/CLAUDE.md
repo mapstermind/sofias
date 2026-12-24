@@ -23,7 +23,7 @@ components. Registered as `apps.reports` (label `reports`, admin heading
   reached) and `recommendation`/`recommendation_list` (the matrix text for the highest
   recommended level each dominio reached), the pointers at the method
   (`method_reference`), the section 4 sample legend (`representativeness`), the
-  line under an área (`elevated_categorias`), and Guía I's lead sentence, referral
+  chips under an área (`elevated_categorias`), and Guía I's lead sentence, referral
   count and per-área shares (`guia1_lead`, `guia1_referral`, `guia1_shares`). Pure functions of report data. Shares are the
   row's largest-remainder percents, as the charts print them; ranking and ties
   use exact fractions.

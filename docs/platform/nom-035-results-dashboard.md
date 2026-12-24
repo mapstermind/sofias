@@ -332,8 +332,7 @@ The rule is enforced in the data layer: a suppressed group carries
 suppressed participation row carries `suppressed=True`, an empty `counts` and
 an empty `categoria_counts`, so no template can print a small group. Differences between two views —
 including a filtered view subtracted from the unfiltered page — remain
-possible and are recorded as a known limitation in
-`nom-035-valoracion-supuestos.md`.
+possible; this is a known limitation.
 
 ### In-place filtering
 
@@ -638,9 +637,7 @@ runner; its behavior is checked in the browser.
 
 ## Open questions
 
-None blocking. The small-group threshold and its exemption, the complement rule
-and the subtraction limitation await confirmation from the domain expert and are
-tracked in [`nom-035-valoracion-supuestos.md`](./nom-035-valoracion-supuestos.md).
+None.
 
 ## Linked ADRs
 

@@ -13,9 +13,8 @@ figure-bearing sentence from the survey data, and the Administrador adds the
 facts the platform does not hold — the place of issue, the company's main
 activities and headcount by work modality, the evaluator and their cédula, the
 client's signatories, conclusions and any extra recommendations. Publishing
-freezes the figures; from then on the report downloads as a letter-size PDF,
-page for page identical every time, which the Administrador delivers to the
-company. Only the Administrador reads the report on the platform
+freezes the figures; the report downloads as a letter-size PDF, which the
+Administrador delivers to the company. Only the Administrador reads the report on the platform
 (`can_edit_report`). The report states risk as **distributions of
 workers across the five Niveles de Riesgo**, never as a single company level,
 and draws the results with the shared SVG chart components of `apps/core`. It
@@ -40,9 +39,9 @@ them — which generating every figure-bearing sentence from data removes.
   client signatories.
 - Two `Company` fields: `industry` (actividad principal) and `work_center`
   (centro de trabajo).
-- Company-level aggregates in `apps/nom035`: categoría NDR distributions per
-  área, and Guía I outcomes per área — every área
-  shown, however few workers it has.
+- Company-level aggregates in `apps/nom035`: per área, the calificación final
+  distribution, the categorías at Medio or above and the Guía I outcomes — every
+  área shown, however few workers it has.
 - The report's sections, generated sentences, recommendations matrix and fixed
   text, declared as an ordered section registry.
 - Administrador pages to list, preview, edit, publish, unpublish and download a
@@ -251,7 +250,7 @@ Findings name categorías and dominios only, never an área.
 `recommendation(dominio)` returns the level, its label and the matrix text for
 the highest recommended level the dominio row reached; `recommendation_list`
 gathers one per dominio for the end of 6.5. `method_reference` writes the
-pointers at the method, and `elevated_categorias` the line under an área in 6.6.
+pointers at the method, and `elevated_categorias` the chips under an área in 6.6.
 
 ### Section registry
 
@@ -380,7 +379,7 @@ app chrome, no action bar). The document links `output.css`, `report.css`,
 `ReportURLFetcher` resolves those links through Django's static finders and
 refuses every other URL — no network, no request to the app itself. One
 `FontConfiguration` is passed to `write_pdf`, so the `@font-face` rules apply
-and both families are embedded as subsets. The response is `application/pdf`,
+and Figtree is embedded as a subset. The response is `application/pdf`,
 an attachment named `reporte-nom035-<reference_code>-<yyyy-mm>.pdf` (the month
 of publication, or the current month for a draft), generated synchronously per
 request without caching. WeasyPrint loads only when a PDF is requested.
