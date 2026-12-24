@@ -306,7 +306,6 @@ def test_guia1_outcomes(scored_large):
     assert [s.color for s in results.guia1.slices] == [
         "guia1-none",
         "guia1-event",
-        "guia1-positive",
     ]
 
 
@@ -336,6 +335,30 @@ def test_participation_rows(people, make_user_with_profile):
         rows["Ventas"].participation,
     ) == (3, 2, 67)
     assert rows["Operaciones"].registered == 6
+
+
+def test_registered_counts_everyone_on_the_roster_when_unfiltered(
+    people, make_user_with_profile
+):
+    # Not yet activated: no área, sex or date of birth on file.
+    make_user_with_profile(
+        email="pending@x.mx", company=people["company"], is_activated=False
+    )
+    results = results_for(
+        people["assignment"], ResultsQuery(), suppress_small_groups=False
+    )
+    assert results.registered == 9
+    rows = {r.label: r for r in results.participation}
+    assert (rows["Operaciones"].registered, rows["Ventas"].registered) == (6, 2)
+
+
+def test_registered_counts_only_who_matches_a_filter(people, make_user_with_profile):
+    make_user_with_profile(
+        email="pending@x.mx", company=people["company"], is_activated=False
+    )
+    query = ResultsQuery(sex="female", sex_slug="femenino")
+    results = results_for(people["assignment"], query, suppress_small_groups=False)
+    assert results.registered == 4
 
 
 def test_participation_area_rows_follow_the_small_group_rule(people):
@@ -574,3 +597,14 @@ def test_distribution_row_counts_alto_and_muy_alto():
     assert row.at_risk == 3
     assert row.at_risk_percent == 30
     assert DistributionRow(key="x", label="X", n=0, counts=()).at_risk_percent == 0
+
+
+def test_guia1_slices_are_two_groups_adding_up_to_everyone():
+    from apps.nom035.results import Guia1
+
+    slices = Guia1(none=1, event=2, positive=3).slices
+    assert [s.label for s in slices] == [
+        "No han sido sujetos a un ATS",
+        "Han sido sujetos a un ATS",
+    ]
+    assert [s.value for s in slices] == [1, 5]

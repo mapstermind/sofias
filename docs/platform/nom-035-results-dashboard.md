@@ -227,16 +227,18 @@ dominio ramp, under a *Dominios* legend. A dominio whose whole conditional block
 was skipped has no `GroupScore` row, so its *n* can be lower than the
 categoría's.
 
-**Participación.** *Cuentas activadas* (activated members in the group's
-filtered scope), *Respondieron* (the group's scored questionnaires),
-*Pendientes*, the overall percent and a row of marks, one per *k* accounts so
-the row never exceeds 45 marks.
+**Participación.** *Registrados* (the colaboradores on the roster in the
+group's filtered scope, activated or not), *Respondieron* (the group's scored
+questionnaires), *Pendientes*, the overall percent and a row of marks, one per
+*k* registered people so the row never exceeds 45 marks. Someone who has not
+activated has no área, sexo or date of birth yet, so they count only while no
+área, sexo, edad or localidad filter is set.
 
-**Guía I.** A headline count — *"4 colaboradores requieren valoración
-clínica"* — over a bar of three outcomes with a legend giving each outcome's
-percent and count: *Sin acontecimiento* (`guia1_event` false), *Acontecimiento
-sin requerir valoración* (`guia1_event` true, `guia1_positive` false), *Requiere
-valoración clínica* (`guia1_positive` true). No names appear. A suppressed group
+**Guía I.** A headline count — *"4 colaboradores deben ser canalizados para
+recibir valoración clínica"* (`guia1_positive` true) — over a `split_bar` of two groups (the percent printed on each segment, a 0 / 50 / 100 % scale, and a key giving each group's percent and count, the second marked † with a note that it includes those referred): *No han sido sujetos a un
+ATS* (`guia1_event` false) and *Han sido sujetos a un ATS* (`guia1_event` true,
+which includes everyone referred, so the two percents add up to 100). No names
+appear. A suppressed group
 has no Guía I card.
 
 **Quienes respondieron.** Sexo as a figure per sex over a two-part bar; *Sin
@@ -261,11 +263,12 @@ filter. A row with no respondents shows "—"; a suppressed row keeps its
 headcounts and shows the small-group message. A company with no áreas shows
 *"Esta empresa aún no tiene áreas."*
 
-*Cuentas activadas* counts **activated** members of the company in that área
-(only activated members carry área, sexo and date of birth); the sexo, edad and
-localidad filters apply to it and to *Respondieron*, and the área filter limits
-which rows appear. "Sin área" has no *N* since activation always assigns an
-área.
+*N* counts the colaboradores on the roster in that área. Área, sexo and date of
+birth are given at activation, so in practice *N* holds activated members, and
+the áreas' *N* can add up to less than the Participación card's *Registrados*,
+which also counts who has not activated. The sexo, edad and localidad filters
+apply to *N* and to *Respondieron*, and the área filter limits which rows
+appear. "Sin área" has no *N* since activation always assigns an área.
 
 Every number on the page is printed as text, and the charts hold nothing a
 screen reader or a phone cannot reach: each stem and each age column is a
@@ -317,8 +320,7 @@ applies at two levels, and área rows carry one more rule on top:
   `MIN_GROUP_SIZE` respondents or no visible row with respondents remains. A row
   with no respondents is never hidden and never counts toward that total.
 
-A suppressed participation row keeps its headcounts (Cuentas activadas,
-Respondieron) and shows no NDR distribution, final or per categoría.
+A suppressed participation row keeps its headcounts (*N*, Respondieron) and shows no NDR distribution, final or per categoría.
 
 A group of zero questionnaires shows, for every viewer and in place of the
 whole body (the strip stays), *"Ningún cuestionario coincide con los
@@ -395,7 +397,8 @@ draws all but the range strip:
 
 | Tag (`apps/core/templatetags/charts.py`) | Template (`templates/components/charts/`) | Geometry (`apps/core/charts.py`) |
 |---|---|---|
-| `{% stacked_bar items unit="cuestionario" legend=False %}` | `stacked_bar.html` | `stacked_segments()` — widths, largest-remainder percents; 2px white gaps between segments |
+| `{% stacked_bar items unit="cuestionario" %}` | `stacked_bar.html` | `stacked_segments()` — widths, largest-remainder percents; 2px white gaps between segments |
+| `{% split_bar items unit="cuestionario" %}` | `split_bar.html` | `stacked_segments()` — the same widths; a part under 12 % is labelled below the bar, on a second line when it would print over its neighbour's label |
 | `{% column_chart items unit="persona" %}` | `column_chart.html` | `columns()` — heights against the tallest column |
 | `{% level_columns items unit="cuestionario" size="md" %}` | `level_columns.html` | `level_columns()` — one slot per item, empty ones included; heights as shares of a fixed 0–100 % scale, at least `LEVEL_MIN_HEIGHT` (4 %) when non-empty; largest-remainder percents |
 | `{% range_strip bands scale_max points %}` | `range_strip.html` | `range_strip()` — band positions, boundary ticks, marker positions, label lanes |
@@ -439,8 +442,8 @@ Colors:
   neither reuses a risk color.
 - **Age** — every band `series-1`; "Sin dato" `neutral-300`. Position encodes the
   band and height the count, so one hue suffices.
-- **Guía I** — Sin acontecimiento `neutral-300`, Acontecimiento sin requerir
-  valoración `#CA9429`, Requiere valoración clínica `#7A1010`: fixed colors taken
+- **Guía I** — No han sido sujetos a un ATS `neutral-300`, Han sido
+  sujetos a un ATS `#CA9429`: fixed colors taken
   from the risk ramp, outside the palette.
 
 ### Results data
@@ -478,8 +481,8 @@ picks the main box and the column for a `ver`; `area_rows`, `participation_card`
 
 It issues a fixed number of queries, independent of the number of respondents:
 the assignment's scored count, the group's `SubmissionScore` rows with the
-respondent's profile, área and localidad joined, one count of activated members
-per área, the company's áreas, and one query over the group's `GroupScore` rows
+respondent's profile, área and localidad joined, one count of the roster per
+área, the company's áreas, and one query over the group's `GroupScore` rows
 at categoría and dominio level (skipped when the group is empty or suppressed),
 and one over the visible áreas' `GroupScore` rows at categoría level for their
 per-categoría distributions. A sex or edad filter adds one query each, since
@@ -529,10 +532,10 @@ resultados de grupos pequeños")`, granted to Administrador by
 | `apps/core/results_query.py` | `ResultsQuery` (with `ver`), `parse_results_query`, `results_url`, `filter_pills` |
 | `apps/core/results_page.py` | `Group`, `hero_for`, `area_rows` and the card builders: what the templates draw |
 | `apps/core/charts.py` | Pure chart geometry, including `stem_chart` |
-| `apps/core/templatetags/charts.py` | `stacked_bar`, `column_chart`, `level_columns`, `range_strip` tags, the `swatch` filter; the chart palette |
+| `apps/core/templatetags/charts.py` | `stacked_bar`, `split_bar`, `column_chart`, `level_columns`, `range_strip` tags, the `swatch` filter; the chart palette |
 | `apps/core/templatetags/valuation_extras.py` | `ndr_fill` |
 | `apps/core/views.py`, `urls.py` | `CompanyResultsView`, `CompanyResultsFragmentView`, `_results_context`, four routes; the dashboard card's count in `CompanyDashboardView` |
-| `templates/components/charts/` | `stacked_bar.html`, `column_chart.html`, `level_columns.html`, `range_strip.html` |
+| `templates/components/charts/` | `stacked_bar.html`, `split_bar.html`, `column_chart.html`, `level_columns.html`, `range_strip.html` |
 | `templates/core/company_results.html` | Page: pickers, sticky strip, filter dialog, `#results-status`, `#results-body` |
 | `templates/core/results/` | `_fragment.html`, `_summary.html`, `_body.html` and the partials of each block |
 | `templates/core/company_dashboard.html` | Link card |
@@ -597,7 +600,7 @@ runner; its behavior is checked in the browser.
   one level squeezed under a 0–100 % axis. Two charts with different scales are
   compared by their printed percents. The categoría and área rows are thin
   segmented bars with a printed percent per level. Sexo and Guía I keep a
-  two- or three-part bar: each is one whole split into named parts, not a scale.
+  two-part bar: each is one whole split into named parts, not a scale.
 - Decision: The page shows the percent in alto o muy alto beside each categoría,
   dominio and área.
   Reason: It lets a reader see where the risk concentrates at a glance. It is a

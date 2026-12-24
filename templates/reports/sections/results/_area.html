@@ -2,15 +2,31 @@
 <h3 class="report-h3"><span class="report-num">{{ s.number }}</span> {{ s.title }}</h3>
 {% if not data.final_distribution %}
   <p class="report-small">Aún no hay cuestionarios valorados en esta encuesta.</p>
+{% elif not c.rows %}
+  <p class="report-small">Aún no hay cuestionarios valorados en esta encuesta.</p>
 {% else %}
-  {% for a in data.areas %}{% if a.categorias %}
-    <h4 class="report-h4">{{ a.label }}</h4>
-    {% for cat in a.categorias %}
-      <div class="report-group report-group--nested">
-        <p class="report-group-label">{{ cat.label }}</p>
-        <div class="report-chart">{% level_columns cat.slices size="sm" %}</div>
-      </div>
-    {% endfor %}
-  {% endif %}{% endfor %}
+  <p class="report-small">Calificación final, en Alto o Muy alto a la derecha.</p>
+  <ul class="report-areas">
+    {% for r in c.rows %}{% with row=r.row %}
+      <li class="report-area-row">
+        <span class="report-area-who"><span class="report-area-name">{{ row.label }}</span></span>
+        <span class="report-area-dist">
+          {% stacked_bar row.slices %}
+          <span class="report-area-levels">
+            {% for level, percent in r.levels %}<span class="report-area-level"><span class="report-swatch report-swatch--{{ level }}" aria-hidden="true"></span>{{ percent }} %</span>{% endfor %}
+          </span>
+        </span>
+        <span class="report-area-risk">{{ r.high_share }}<span class="report-sr-only"> en Alto o Muy alto</span></span>
+        {% if r.elevated %}
+          <span class="report-area-note">
+            <span class="report-area-note-lead">Categorías en Medio o superior</span>
+            <span class="report-chips">
+              {% for name, level, level_label in r.elevated %}<span class="report-chip report-chip--{{ level }}"><span class="report-swatch report-swatch--{{ level }}" aria-hidden="true"></span>{{ name }}<span class="report-chip-level">{{ level_label }}</span></span>{% endfor %}
+            </span>
+          </span>
+        {% endif %}
+      </li>
+    {% endwith %}{% endfor %}
+  </ul>
   {% include "reports/sections/results/_legend.html" with legend=c.legend %}
 {% endif %}

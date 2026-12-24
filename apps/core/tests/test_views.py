@@ -9,7 +9,7 @@ from django.test.utils import CaptureQueriesContext
 from django.utils.html import strip_tags
 
 from apps.accounts.models import User, UserProfile
-from apps.core.views import _representative_minimum
+from apps.nom035.results import representative_minimum
 from apps.responses.models import Answer, SurveySubmission
 from apps.surveys.models import SurveyAssignment
 
@@ -157,17 +157,17 @@ def _complete_with_gate_closed(company, employee, gated_survey):
     return assignment
 
 
-# ── _representative_minimum ───────────────────────────────────────────────────
+# ── representative_minimum ───────────────────────────────────────────────────
 
 
 def test_representative_minimum_zero_returns_none():
-    assert _representative_minimum(0) is None
+    assert representative_minimum(0) is None
 
 
 def test_representative_minimum_formula():
     n = 100
     expected = math.ceil(0.9604 * n / (0.0025 * (n - 1) + 0.9604))
-    assert _representative_minimum(n) == expected
+    assert representative_minimum(n) == expected
 
 
 # ── CompanyListView ───────────────────────────────────────────────────────────
@@ -1770,7 +1770,7 @@ class TestEmployeeDetailView:
         assert "Nivel de riesgo Muy alto" in body  # the 5-step scale's aria-label
         assert "Ambiente de trabajo" in body
         assert (
-            "Requiere valoración clínica: reportó un acontecimiento traumático severo (Guía I)."
+            "Debe ser canalizado para recibir valoración clínica: reportó un acontecimiento traumático severo (Guía I)."
             in body
         )
         # The dominio row is itself the disclosure that reveals its dimensiones.

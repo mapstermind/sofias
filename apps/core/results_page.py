@@ -131,7 +131,7 @@ def area_rows(results, ver: str) -> list[AreaRow]:
 
 
 def participation_card(results) -> dict:
-    registered = sum(r.registered or 0 for r in results.participation)
+    registered = results.registered
     responded = results.size
     per_tick = max(1, ceil(registered / MAX_TICKS))
     ticks = ceil(registered / per_tick) if registered else 0
@@ -188,22 +188,7 @@ def age_card(results, selected=(), url_for=lambda slug, on: "") -> list[dict]:
 
 def guia1_card(results) -> dict:
     g = results.guia1
-    total = g.none + g.event + g.positive
-    percents = largest_remainder([s.value for s in g.slices])
-    return {
-        "positive": g.positive,
-        "total": total,
-        "slices": [
-            {
-                "label": s.label,
-                "value": s.value,
-                "percent": p,
-                "share": round(s.value * 100 / total, 2) if total else 0.0,
-                "color": s.color,
-            }
-            for s, p in zip(g.slices, percents)
-        ],
-    }
+    return {"positive": g.positive, "items": g.slices}
 
 
 def with_valid_ver(query, valid_keys):

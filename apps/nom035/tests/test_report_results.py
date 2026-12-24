@@ -45,13 +45,19 @@ def test_report_results_is_the_whole_assignment(two_areas):
     assert data.registered == 8
 
 
+def test_registered_counts_every_profile_activated_or_not(
+    two_areas, make_user_with_profile
+):
+    company = two_areas["assignment"].company
+    make_user_with_profile(email="pend@x.mx", company=company, is_activated=False)
+    assert report_results(two_areas["assignment"]).registered == 9
+
+
 def test_every_area_shows_its_numbers_however_small(two_areas):
     data = report_results(two_areas["assignment"])
     by_label = {a.label: a for a in data.areas}
     assert by_label["Dirección"].n == 2
-    assert by_label["Dirección"].categorias
     assert by_label["Dirección"].guia1 is not None
-    assert by_label["Operaciones"].categorias
     assert not any(row.suppressed for row in data.results.participation)
 
 
@@ -77,8 +83,7 @@ def test_area_results_numbers_when_visible(
     data = report_results(assignment)
     row = next(x for x in data.areas if x.label == "A")
     assert row.n == 5
-    assert [cat.key for cat in row.categorias][0] == cfg.CAT_AMBIENTE
-    assert dict(row.categorias[0].counts)[c.NDR_MEDIO] == 5
+    assert not hasattr(row, "categorias")
     assert (row.guia1.none, row.guia1.event, row.guia1.positive) == (4, 1, 0)
 
 

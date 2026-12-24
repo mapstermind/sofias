@@ -19,7 +19,8 @@ def test_fixed_text_is_present():
     assert "{company}" in content.CONFIDENTIALITY_NOTICE
     assert "NOMBRE NEGOCIO" not in content.CONFIDENTIALITY_NOTICE
     assert content.CONFIDENTIALITY_NOTICE.format(company="Acme").count("Acme") >= 1
-    assert content.OBJECTIVE_PLACEHOLDER
+    assert content.OBJECTIVE.startswith("Evaluar los Factores de Riesgo Psicosocial")
+    assert len(content.OBJECTIVE.split("\n\n")) == 4
     terms = [term for term, _ in content.GLOSSARY]
     assert "Violencia laboral" in terms
     assert [h for h, _ in content.LFT_ARTICLES] == [

@@ -37,7 +37,9 @@ generalization of this one (see `docs/adr/adr-0003-per-instrument-survey-process
 - `results.py` — everything the company results page shows for one assignment:
   `assignment_options`/`select_assignment` (the survey selector, also used for
   the dashboard card's count), `results_for(assignment, query, *,
-  suppress_small_groups)` returning frozen `Results` dataclasses, `narrow` (the
+  suppress_small_groups)` returning frozen `Results` dataclasses (`registered`
+  is the roster the query reaches, activated or not — an unactivated profile has
+  no área, sexo or date of birth, so any of those filters drops it), `narrow` (the
   query's respondent filters in the database), `shows` (the small-group and
   complement rule), `_hide_until_safe` (the participation table's secondary
   rule: when the hidden área rows hold 1–4 respondents, the smallest visible
@@ -47,11 +49,13 @@ generalization of this one (see `docs/adr/adr-0003-per-instrument-survey-process
   carries no numbers — keep the rule here, never in a template. Its query count
   is fixed regardless of respondents (`tests/test_results.py` caps it). See
   `docs/platform/nom-035-results-dashboard.md`.
+- `representative_minimum(n)` — Cochran's minimum sample for a roster of `n`;
+  the dashboard card and the report's section 4 both call it.
 - `report_results(assignment) -> ReportResults` in `results.py` — the NOM-035
   report's read (`apps/reports/snapshot.py` is its only caller): `Results` for the
   whole assignment (`WHOLE_ASSIGNMENT`, every área shown however small),
-  `registered` (activated members) and per-área categoría distributions plus
-  Guía I counts (`AreaResults`).
+  `registered` (`Results.registered` for the whole assignment) and
+  per-área Guía I counts (`AreaResults`).
   `period_span(first, last)` formats the application span ("3 feb – 10 mar 2026",
   "" when nothing was answered) and `local_date` converts a timestamp to a local
   date; both serve the survey selector and the report's *Selección de la

@@ -1,2 +1,4 @@
 <h2 class="report-h2"><span class="report-num">{{ s.number }}</span> {{ s.title }}</h2>
-<div class="report-prose">{{ c.objective|linebreaks }}</div>
+<div class="report-prose">
+  {% for p in c.paragraphs %}<p{% if not forloop.first %} class="report-indent"{% endif %}>{{ p }}</p>{% endfor %}
+</div>

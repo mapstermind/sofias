@@ -157,12 +157,18 @@ population.
 | Who a colaborador asks for a code or access | **quien te invitó** | tu administrador, RH |
 | Taking a report off the company's view | **retirar la publicación** | despublicar |
 | Staff working remotely | **teletrabajo** | home office |
+| A Guía I result that refers the person on | **debe ser canalizado para recibir valoración clínica** | requiere apoyo psicológico |
+| A severe traumatic event (Guía I) | **acontecimiento traumático severo** (*ATS* once introduced) | evento traumático |
 
 *Colaborador* and *empleado* are not interchangeable. Every person on a company
 roster is a *colaborador* — the list holds administradores and ejecutivos
 alongside empleados — while *empleado* names one of the four authorization roles
 and nothing else. See
 [`employee-roster.md`](employee-roster.md).
+
+The NOM-035 results report follows the norm's own wording where it reports
+headcounts: it speaks of *trabajadores* (*Trabajadores registrados*, *Número de
+trabajadores*) because the norm, which the report answers to, does.
 
 `usuario` is reserved for the `auth` sense — an account that logs in. The human
 being behind it is a *colaborador*, which is why `UserProfile` is a *perfil de

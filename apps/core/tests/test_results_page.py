@@ -76,15 +76,22 @@ def test_participation_card_has_one_mark_per_few_accounts(results):
     assert len(card["ticks"]) == 6 and all(card["ticks"])
 
 
+def test_participation_card_counts_everyone_registered(results, make_user_with_profile):
+    from dataclasses import replace
+
+    card = results_page.participation_card(replace(results, registered=10))
+    assert (card["registered"], card["responded"], card["pending"]) == (10, 6, 4)
+    assert card["percent"] == 60
+
+
 def test_sex_card_percents_sum_to_100(results):
     card = results_page.sex_card(results)
     assert sum(item["percent"] for item in card) in (0, 100)
 
 
-def test_guia1_card_percents_sum_to_100(results):
+def test_guia1_card_counts_each_person_once(results):
     card = results_page.guia1_card(results)
-    assert card["total"] == 6
-    assert sum(s["percent"] for s in card["slices"]) == 100
+    assert sum(item.value for item in card["items"]) == 6
 
 
 def test_with_valid_ver_drops_a_categoria_the_variant_lacks():

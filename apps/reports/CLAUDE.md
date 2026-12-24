@@ -17,23 +17,27 @@ components. Registered as `apps.reports` (label `reports`, admin heading
   `apps.nom035.results.report_results`; `dump`/`load` turn it into JSON and back,
   round-tripping exactly; `data_for(report)` loads a published report's snapshot
   and builds a draft's data live.
-- `text.py` — the generated findings (`Finding`: a lead line and (share, name)
-  rows; `final_finding`, `categoria_finding`, `dominio_finding`),
+- `text.py` — the generated findings, one Spanish sentence each
+  (`final_sentence`, `categoria_finding`, `dominio_finding`),
   `action_criteria` (the norm's `action_text` for each level
-  reached) and `recommendations` (one dominio row's matrix text per recommended
-  level reached). Pure functions of report data. Shares are the
+  reached) and `recommendation`/`recommendation_list` (the matrix text for the highest
+  recommended level each dominio reached), the pointers at the method
+  (`method_reference`), the section 4 sample legend (`representativeness`), the
+  line under an área (`elevated_categorias`), and Guía I's lead sentence, referral
+  count and per-área shares (`guia1_lead`, `guia1_referral`, `guia1_shares`). Pure functions of report data. Shares are the
   row's largest-remainder percents, as the charts print them; ranking and ties
   use exact fractions.
 - `content.py` — fixed consultancy text as constants: `RECOMMENDATIONS` (dominio
   key → level → text), `CONFIDENTIALITY_NOTICE` (formatted with the company's
-  `name`), `GLOSSARY`, `LFT_ARTICLES`, `OBJECTIVE_PLACEHOLDER`. Transcribed from
+  `name`), `GLOSSARY`, `LFT_ARTICLES`, `OBJECTIVE` (paragraphs split on blank lines). Transcribed from
   the client's report template (*Ejemplo Reporte Resultados*, in the shared Drive). The norm's own action criteria stay in
   `apps/nom035/_nom035_scoring.py`.
 - `sections.py` — **the report's structure.** `REGISTRY` is one ordered tuple of
   `Section(key, title, template, build, children, break_before, shown)`;
   `context_for(report)` makes the `ReportContext` and `render_sections(ctx)`
   numbers the registry by position, leaving out a section whose `shown(ctx)` is
-  false, and builds each section's context. `method_tables` builds the annex's tables
+  false, and builds each section's context; `numbers_for(ctx)` maps section keys to
+  their numbers for sentences that point at a section. `method_tables` builds the annex's tables
   from the scoring constants.
 - `publishing.py` — `blockers(report)` (the Spanish reasons *Publicar* is
   refused), `publish(report, user)` (stores the snapshot) and `unpublish(report)`
@@ -55,7 +59,7 @@ shared by screen and PDF), `base_report.html` and `report_pdf.html` (the PDF
 document), and `sections/` (one partial per section; `sections/results/` holds
 the results partials). A report names each subject once: where a heading
 already names the row, the blocks under it are captioned by what they show
-(`report-caption`: *Recomendaciones*, *Distribución por nivel*). The report
+(`report-caption`: *Distribución por nivel*). The report
 prints no score statistics; those stay on the results dashboard. On the detail
 page *Retirar publicación* opens `<dialog id="unpublish-dialog">`, which holds the
 unpublish form.

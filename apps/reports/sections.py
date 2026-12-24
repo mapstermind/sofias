@@ -74,8 +74,11 @@ def context_for(report: Report) -> ReportContext:
     )
 
 
-def _walk(registry, ctx: ReportContext | None, prefix: str = "") -> list:
-    """Number `registry` from its position; build contexts when `ctx` is given."""
+def _walk(
+    registry, ctx: ReportContext | None, prefix: str = "", *, build: bool = True
+) -> list:
+    """Number `registry` from its position; build contexts when `ctx` is given
+    (and `build`). Sections whose `shown` is false are skipped when `ctx` is given."""
     out, n = [], 0
     for s in registry:
         if ctx is not None and not s.shown(ctx):
@@ -91,9 +94,9 @@ def _walk(registry, ctx: ReportContext | None, prefix: str = "") -> list:
                 title=s.title,
                 template=s.template,
                 context={}
-                if ctx is None
+                if ctx is None or not build
                 else {"data": ctx.data, "ctx": ctx, **s.build(ctx)},
-                children=tuple(_walk(s.children, ctx, f"{number}.")),
+                children=tuple(_walk(s.children, ctx, f"{number}.", build=build)),
                 break_before=s.break_before,
             )
         )
@@ -103,6 +106,21 @@ def _walk(registry, ctx: ReportContext | None, prefix: str = "") -> list:
 def number_sections(registry) -> list[RenderedSection]:
     """The registry numbered, without building any section's context."""
     return _walk(registry, None)
+
+
+def numbers_for(ctx: ReportContext) -> dict[str, str]:
+    """Section key -> number in this report, for sentences that point at a section.
+    Numbers follow the registry, so they stay right when sections are added,
+    moved or hidden."""
+    out = {}
+
+    def collect(sections):
+        for s in sections:
+            out[s.key] = s.number
+            collect(s.children)
+
+    collect(_walk(REGISTRY, ctx, build=False))
+    return out
 
 
 def render_sections(ctx: ReportContext, registry=None) -> list[RenderedSection]:
@@ -178,7 +196,7 @@ def _portada(ctx):
 
 
 def _objetivo(ctx):
-    return {"objective": content.OBJECTIVE_PLACEHOLDER}
+    return {"paragraphs": content.OBJECTIVE.split("\n\n")}
 
 
 def _actividades(ctx):
@@ -198,7 +216,10 @@ def _actividades(ctx):
 
 
 def _poblacion(ctx):
-    return {"guides": f"Guía I y la {ctx.data.variant_label}"}
+    return {
+        "guides": f"Guía I y la {ctx.data.variant_label}",
+        "representativeness": text.representativeness(ctx.data),
+    }
 
 
 def _criterios(ctx):
@@ -213,9 +234,17 @@ def _responsables(ctx):
     }
 
 
-def _anexo(ctx):
+def _method(ctx) -> dict:
     variant = ctx.data.variant
-    method = method_tables(variant, cfg.taxonomy_for_variant(variant))
+    return method_tables(variant, cfg.taxonomy_for_variant(variant))
+
+
+def _clasificacion(ctx):
+    return {"method": _method(ctx)}
+
+
+def _anexo(ctx):
+    method = _method(ctx)
     return {
         "glossary": content.GLOSSARY,
         "lft": content.LFT_ARTICLES,
@@ -230,40 +259,66 @@ LEGEND = tuple((lvl, c.NDR_LABELS[lvl]) for lvl in c.NDR_ORDER)
 
 
 def _finding(fn, rows) -> dict:
-    """The section's generated finding; None while nothing is scored."""
-    return {"finding": fn(rows) if rows else None}
+    """The section's generated sentence; "" while nothing is scored."""
+    return {"sentence": fn(rows) if rows else ""}
+
+
+def _reference(ctx, subsection: str) -> str:
+    return text.method_reference(subsection, numbers_for(ctx)["anexo"])
 
 
 def _final(ctx):
+    row = ctx.data.final_distribution
     return {
-        **_finding(text.final_finding, ctx.data.final_distribution),
+        "sentence": text.final_sentence(row) if row else "",
+        "reference": _reference(ctx, "Calificación final del cuestionario"),
         "legend": LEGEND,
     }
 
 
-def _with_legend(ctx):
-    return {"legend": LEGEND}
-
-
-def _participacion(ctx):
-    """Each área as the results dashboard draws it: counts, bar, level percents."""
+def _area(ctx):
+    """Every área with respondents, as the results dashboard draws them: a bar of
+    the calificación final, its level percents, and the share in Alto o Muy alto;
+    plus the categorías where someone reached Medio or above."""
     rows = []
     for row in ctx.data.participation:
-        pct = text.row_percents(row) if row.counts else {}
+        if not row.responded:
+            continue
+        pct = text.row_percents(row)
         rows.append(
             {
                 "row": row,
                 "levels": [(lvl, pct[lvl]) for lvl in c.NDR_ORDER if lvl in pct],
-                "high_share": text.high_share_text(row) if row.counts else "",
+                "high_share": text.high_share_text(row),
+                "elevated": text.elevated_categorias(row),
             }
         )
     return {"rows": rows, "legend": LEGEND}
+
+
+def _guia1(ctx):
+    data = ctx.data
+    if not data.guia1:
+        return {}
+    return {
+        "lead": text.guia1_lead(data.guia1),
+        "referral": text.guia1_referral(data.guia1),
+        "areas": [
+            {
+                "label": a.label,
+                "shares": text.guia1_shares(a.guia1) if a.guia1 else None,
+                "positive": a.guia1.positive if a.guia1 else None,
+            }
+            for a in data.areas
+        ],
+    }
 
 
 def _categoria(ctx):
     data = ctx.data
     return {
         **_finding(text.categoria_finding, data.categoria_distribution),
+        "reference": _reference(ctx, "Calificación por categoría"),
         "rows": data.categoria_distribution,
         "legend": LEGEND,
     }
@@ -272,19 +327,15 @@ def _categoria(ctx):
 def _dominio(ctx):
     data = ctx.data
     groups = [
-        {
-            "label": cat.label,
-            "rows": [
-                {"dist": dom, "recommendations": text.recommendations(dom)}
-                for dom in cat.children
-            ],
-        }
+        {"label": cat.label, "rows": list(cat.children)}
         for cat in data.categoria_distribution
     ]
     rows = [d for cat in data.categoria_distribution for d in cat.children]
     return {
         **_finding(text.dominio_finding, rows),
+        "reference": _reference(ctx, "Calificación por dominio"),
         "groups": groups,
+        "recommendations": text.recommendation_list(rows),
         "legend": LEGEND,
     }
 
@@ -293,13 +344,23 @@ def _dominio(ctx):
 
 _R = _T + "results/"
 
+
+def _perfil(ctx) -> dict:
+    """Sex parts for the bar; *Sin dato* is listed only when someone is in it."""
+    return {"sex": [s for s in ctx.data.sex if s.value or s.key != "none"]}
+
+
 RESULTS_CHILDREN = (
-    Section("resultados.perfil", "Perfil de quienes respondieron", _R + "_perfil.html"),
+    Section(
+        "resultados.perfil",
+        "Características de quienes respondieron",
+        _R + "_perfil.html",
+        _perfil,
+    ),
     Section(
         "resultados.participacion",
         "Participación por área",
         _R + "_participacion.html",
-        _participacion,
     ),
     Section("resultados.final", "Calificación final", _R + "_final.html", _final),
     Section(
@@ -320,10 +381,12 @@ RESULTS_CHILDREN = (
         "resultados.area",
         "Resultados por área",
         _R + "_area.html",
-        _with_legend,
+        _area,
         break_before=True,
     ),
-    Section("resultados.guia1", "Guía I", _R + "_guia1.html", break_before=True),
+    Section(
+        "resultados.guia1", "Guía I", _R + "_guia1.html", _guia1, break_before=True
+    ),
 )
 
 REGISTRY = (
@@ -331,10 +394,21 @@ REGISTRY = (
     Section("datos", "Datos del centro de trabajo", _T + "_datos.html"),
     Section("objetivo", "Objetivo", _T + "_objetivo.html", _objetivo),
     Section(
-        "actividades", "Principales actividades", _T + "_actividades.html", _actividades
+        "actividades",
+        "Principales actividades",
+        _T + "_actividades.html",
+        _actividades,
+        break_before=True,
     ),
     Section(
         "poblacion", "Selección de la población", _T + "_poblacion.html", _poblacion
+    ),
+    Section(
+        "clasificacion",
+        "Clasificación de ítems",
+        _T + "_clasificacion.html",
+        _clasificacion,
+        break_before=True,
     ),
     Section(
         "resultados",

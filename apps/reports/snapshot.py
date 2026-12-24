@@ -140,7 +140,13 @@ def load(raw: dict) -> ReportData:
         sex=tuple(Slice(**s) for s in raw["sex"]),
         age=tuple(Slice(**s) for s in raw["age"]),
         participation=tuple(
-            ParticipationRow(**{**p, "counts": _tuples(p["counts"])})
+            ParticipationRow(
+                **{
+                    **p,
+                    "counts": _tuples(p["counts"]),
+                    "elevated_categorias": _tuples(p["elevated_categorias"]),
+                }
+            )
             for p in raw["participation"]
         ),
         final_distribution=_distribution(raw["final_distribution"]),
@@ -152,7 +158,6 @@ def load(raw: dict) -> ReportData:
                 area_id=a["area_id"],
                 label=a["label"],
                 n=a["n"],
-                categorias=tuple(_distribution(d) for d in a["categorias"]),
                 guia1=_guia1(a["guia1"]),
             )
             for a in raw["areas"]
