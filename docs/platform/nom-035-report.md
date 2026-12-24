@@ -215,7 +215,7 @@ that section the later ones close up by one. The pointers in 6.3 to 6.5 read
 final del cuestionario» (or *por categoría*, *por dominio*), sección N (Método
 utilizado).* and take N from the registry, never from the text. They are set as
 footnotes (`report-footnote`: small type, a short rule above, left-aligned) at the
-end of each section, above the *n* line.
+end of each section.
 
 Each results section that has no scored questionnaire prints *Aún no hay cuestionarios valorados en esta encuesta.*
 
@@ -294,7 +294,7 @@ table (6.2), the área rows (6.6) and the per-área Guía I table (6.7). Company
 
 **Finding first, chart as evidence.** Each results section with a finding opens
 with its generated finding, a sentence of body prose, then the chart, then the
-small print (*n*, base). The five-level NDR palette is the
+footnotes. The five-level NDR palette is the
 only meaning-bearing color and appears only where a risk level is meant. It
 has two tiers: categorías and the final score draw in the base tier, dominios
 in a deeper variant of the same five levels, so a reader can tell a dominio's
@@ -540,7 +540,8 @@ the admin) with Spanish model metadata.
 
 ## Open questions
 
-- None.
+- The minimum-sample legend in section 4 prints the placeholder *[sección X de la
+  NOM-035]*. It needs the section number before a report is delivered to a client.
 
 ## Linked ADRs
 

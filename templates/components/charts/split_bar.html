@@ -10,10 +10,10 @@
       </svg>
     </div>
     {% if outside %}
-      <svg class="block w-full" height="20" aria-hidden="true">
+      <svg class="block w-full" height="{% if stacked %}36{% else %}20{% endif %}" aria-hidden="true">
         {% for s in segments %}{% if not s.inside %}
-          <line x1="{{ s.edge }}%" y1="0" x2="{{ s.edge }}%" y2="5" stroke="#6B7280" stroke-width="1"></line>
-          <text x="{{ s.edge }}%" y="17" text-anchor="{{ s.anchor }}" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#374151">{{ s.percent }} %</text>
+          <line x1="{{ s.edge }}%" y1="0" x2="{{ s.edge }}%" y2="{% if s.row %}21{% else %}5{% endif %}" stroke="#6B7280" stroke-width="1"></line>
+          <text x="{{ s.edge }}%" y="{% if s.row %}33{% else %}17{% endif %}" text-anchor="{{ s.anchor }}" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#374151">{{ s.percent }} %</text>
         {% endif %}{% endfor %}
       </svg>
     {% endif %}

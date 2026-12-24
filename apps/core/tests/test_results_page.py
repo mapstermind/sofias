@@ -89,10 +89,9 @@ def test_sex_card_percents_sum_to_100(results):
     assert sum(item["percent"] for item in card) in (0, 100)
 
 
-def test_guia1_card_percents_sum_to_100(results):
+def test_guia1_card_counts_each_person_once(results):
     card = results_page.guia1_card(results)
-    assert card["total"] == 6
-    assert sum(s["percent"] for s in card["slices"]) == 100
+    assert sum(item.value for item in card["items"]) == 6
 
 
 def test_with_valid_ver_drops_a_categoria_the_variant_lacks():

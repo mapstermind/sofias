@@ -397,7 +397,8 @@ draws all but the range strip:
 
 | Tag (`apps/core/templatetags/charts.py`) | Template (`templates/components/charts/`) | Geometry (`apps/core/charts.py`) |
 |---|---|---|
-| `{% stacked_bar items unit="cuestionario" legend=False %}` | `stacked_bar.html` | `stacked_segments()` — widths, largest-remainder percents; 2px white gaps between segments |
+| `{% stacked_bar items unit="cuestionario" %}` | `stacked_bar.html` | `stacked_segments()` — widths, largest-remainder percents; 2px white gaps between segments |
+| `{% split_bar items unit="cuestionario" %}` | `split_bar.html` | `stacked_segments()` — the same widths; a part under 12 % is labelled below the bar, on a second line when it would print over its neighbour's label |
 | `{% column_chart items unit="persona" %}` | `column_chart.html` | `columns()` — heights against the tallest column |
 | `{% level_columns items unit="cuestionario" size="md" %}` | `level_columns.html` | `level_columns()` — one slot per item, empty ones included; heights as shares of a fixed 0–100 % scale, at least `LEVEL_MIN_HEIGHT` (4 %) when non-empty; largest-remainder percents |
 | `{% range_strip bands scale_max points %}` | `range_strip.html` | `range_strip()` — band positions, boundary ticks, marker positions, label lanes |
@@ -531,10 +532,10 @@ resultados de grupos pequeños")`, granted to Administrador by
 | `apps/core/results_query.py` | `ResultsQuery` (with `ver`), `parse_results_query`, `results_url`, `filter_pills` |
 | `apps/core/results_page.py` | `Group`, `hero_for`, `area_rows` and the card builders: what the templates draw |
 | `apps/core/charts.py` | Pure chart geometry, including `stem_chart` |
-| `apps/core/templatetags/charts.py` | `stacked_bar`, `column_chart`, `level_columns`, `range_strip` tags, the `swatch` filter; the chart palette |
+| `apps/core/templatetags/charts.py` | `stacked_bar`, `split_bar`, `column_chart`, `level_columns`, `range_strip` tags, the `swatch` filter; the chart palette |
 | `apps/core/templatetags/valuation_extras.py` | `ndr_fill` |
 | `apps/core/views.py`, `urls.py` | `CompanyResultsView`, `CompanyResultsFragmentView`, `_results_context`, four routes; the dashboard card's count in `CompanyDashboardView` |
-| `templates/components/charts/` | `stacked_bar.html`, `column_chart.html`, `level_columns.html`, `range_strip.html` |
+| `templates/components/charts/` | `stacked_bar.html`, `split_bar.html`, `column_chart.html`, `level_columns.html`, `range_strip.html` |
 | `templates/core/company_results.html` | Page: pickers, sticky strip, filter dialog, `#results-status`, `#results-body` |
 | `templates/core/results/` | `_fragment.html`, `_summary.html`, `_body.html` and the partials of each block |
 | `templates/core/company_dashboard.html` | Link card |

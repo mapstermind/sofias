@@ -148,8 +148,8 @@ Tabla con cada área y cuántas personas respondieron. No muestra resultados.
 Se listan todas las áreas con personas que respondieron. Para cada una: barra de
 la calificación final por nivel de riesgo, porcentaje de cada nivel y porcentaje
 en Alto o Muy alto. Si en al menos una categoría alguna persona obtuvo Medio,
-Alto o Muy alto, una línea bajo el área nombra esas categorías; si no, no hay
-línea.
+Alto o Muy alto, bajo el área aparece una etiqueta por cada una de esas
+categorías, con su nivel más alto; si no, no aparece ninguna.
 
 #### 6.7 Guía I
 

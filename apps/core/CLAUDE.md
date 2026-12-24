@@ -158,7 +158,7 @@ geometry — `stacked_segments`, `columns`, `level_columns`, `range_strip`,
 `largest_remainder` —
 from items carrying a `color` *key*, and knows nothing of NOM-035 or Tailwind.
 The `charts` tag library (`{% load charts %}`) provides the inclusion tags
-`stacked_bar`, `split_bar` (one whole in a few named parts, each printing its percent; Guía I), `column_chart`, `level_columns` (a distribution over fixed levels: one slot per level
+`stacked_bar`, `split_bar` (one whole in a few named parts, each printing its percent; Guía I and the report's *Sexo*), `column_chart`, `level_columns` (a distribution over fixed levels: one slot per level
 on a 0–100 % scale, each value printed beneath) and `range_strip`, rendering
 `templates/components/charts/*.html`, and is the chart palette: it maps each
 color key to spelled-out `fill-*`/`bg-*` classes (NDR keys through

@@ -1,5 +1,7 @@
+import re
 from dataclasses import dataclass
 
+import pytest
 from django.template import Context, Template
 from django.test import override_settings
 
@@ -18,7 +20,7 @@ def _render(source, **context):
 
 def test_stacked_bar_renders_segments_with_fill_and_no_focusable_marks():
     html = _render(
-        "{% stacked_bar items legend=True label='Distribución' %}",
+        "{% stacked_bar items label='Distribución' %}",
         items=[
             Item("bajo", "Bajo", 1, "ndr-bajo"),
             Item("alto", "Alto", 3, "ndr-alto"),
@@ -29,7 +31,6 @@ def test_stacked_bar_renders_segments_with_fill_and_no_focusable_marks():
     assert "tabindex" not in html and "data-tooltip" not in html
     assert 'x="25.0%"' in html
     assert "<title>" not in html
-    assert "75 %" in html  # legend
 
 
 @override_settings(USE_THOUSAND_SEPARATOR=True)
@@ -171,9 +172,48 @@ def test_dominio_keys_have_classes_and_hexes():
 
 
 def test_guia1_takes_the_risk_ramp_colors():
-    """A traumatic event and a referral read in the same family as the risk levels."""
+    """A traumatic event reads in the same family as the risk levels."""
     from apps.core.templatetags.charts import _COLORS, _HEX
 
-    for key, hex_ in (("guia1-event", "#CA9429"), ("guia1-positive", "#7A1010")):
-        assert _HEX[key] == hex_
-        assert _COLORS[key] == (f"fill-[{hex_}]", f"bg-[{hex_}]")
+    assert _HEX["guia1-event"] == "#CA9429"
+    assert _COLORS["guia1-event"] == ("fill-[#CA9429]", "bg-[#CA9429]")
+
+
+def _split(*values):
+    items = [Item(f"k{i}", f"Parte {i}", v, "none") for i, v in enumerate(values)]
+    return _render('{% split_bar items dagger="k1" %}', items=items)
+
+
+def _outside_labels(html):
+    """{percent text: baseline y} for the labels printed below the bar."""
+    return re.findall(r'<text x="[\d.]+%" y="(\d+)" text-anchor="(start|end)"', html)
+
+
+@pytest.mark.parametrize("values", [(98, 1, 1), (1, 1, 98)])
+def test_split_bar_stacks_neighbouring_small_labels_on_two_lines(values):
+    labels = _outside_labels(_split(*values))
+    assert len(labels) == 2
+    assert len({y for y, _anchor in labels}) == 2
+
+
+@pytest.mark.parametrize("values", [(95, 5), (1, 98, 1)])
+def test_split_bar_keeps_labels_that_do_not_collide_on_one_line(values):
+    assert {y for y, _anchor in _outside_labels(_split(*values))} == {"17"}
+
+
+def test_split_bar_prints_wide_parts_inside_with_the_dagger_in_the_key():
+    html = _split(60, 40, 0)
+    assert _outside_labels(html) == []
+    assert 'text-anchor="middle"' in html
+    assert html.count("†") == 1
+    assert "Parte 2" in html  # an empty part stays in the key
+
+
+def test_split_bar_percents_sum_to_100():
+    html = _split(1, 1, 1)
+    assert [int(p) for p in re.findall(r">(\d+) %</text>", html)] == [34, 33, 33]
+
+
+def test_split_bar_with_nobody_draws_an_empty_bar():
+    html = _split(0, 0)
+    assert "<svg" not in html and "<li" not in html

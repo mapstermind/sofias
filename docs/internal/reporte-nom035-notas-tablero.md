@@ -11,11 +11,11 @@ esos datos, se ve en los dos.
 
 ## Cambios que afectan el tablero
 
-### 1. Resultados por área: el detalle por categoría se reduce a una línea
+### 1. Resultados por área: el detalle por categoría se reduce a etiquetas
 
 La sección 6.6 del reporte muestra, por área, la distribución de la calificación
-final y el porcentaje en Alto o Muy alto, y bajo cada área una línea con las
-categorías en las que al menos una persona obtuvo Medio, Alto o Muy alto. Ya no
+final y el porcentaje en Alto o Muy alto, y bajo cada área una etiqueta por cada
+categoría en las que al menos una persona obtuvo Medio, Alto o Muy alto. Ya no
 incluye la gráfica de cada categoría por área.
 
 **Consecuencia:** el reporte indica **en qué áreas** hay categorías con nivel
@@ -23,7 +23,7 @@ Medio o superior, pero no cuántas personas ni en qué proporción. Esa vista
 completa queda solo en el tablero, donde además las áreas de menos de 5 personas
 se ocultan para quien no es Administrador.
 
-**A evaluar:** ¿es suficiente la línea de categorías por área?
+**A evaluar:** ¿son suficientes las etiquetas de categorías por área?
 
 ### 2. Guía I: dos grupos en el reporte y en el tablero
 

@@ -39,7 +39,6 @@ _COLORS = {
     "none": ("fill-neutral-300", "bg-neutral-300"),
     "guia1-none": ("fill-neutral-300", "bg-neutral-300"),
     "guia1-event": ("fill-[#CA9429]", "bg-[#CA9429]"),
-    "guia1-positive": ("fill-[#7A1010]", "bg-[#7A1010]"),
 }
 _FALLBACK = ("fill-neutral-300", "bg-neutral-300")
 _FALLBACK_TOKEN = "neutral-300"
@@ -65,7 +64,6 @@ _HEX = {
     "dom-alto": "#B5531F",
     "dom-muy_alto": "#7A1010",
     "guia1-event": "#CA9429",
-    "guia1-positive": "#7A1010",
 }
 
 UNITS = {
@@ -90,11 +88,10 @@ def _paint(mark) -> dict:
 
 
 @register.inclusion_tag("components/charts/stacked_bar.html")
-def stacked_bar(items, unit="cuestionario", legend=False, label=""):
+def stacked_bar(items, unit="cuestionario", label=""):
     segments = [_paint(s) for s in charts.stacked_segments(items, UNITS[unit])]
     return {
         "segments": segments,
-        "legend": legend,
         "aria_label": label or "; ".join(s["description"] for s in segments),
     }
 
@@ -107,6 +104,18 @@ def _ink(hex_: str) -> str:
 
 # A segment narrower than this prints its percent below the bar, not inside it.
 _LABEL_INSIDE_MIN = 12
+
+
+def _stack_colliding(segments) -> None:
+    """Drop a label below the bar to a second line when it would print over its
+    neighbour's. The label nearer the middle keeps the first line, so no tick
+    crosses its text."""
+    for anchor in ("start", "end"):
+        side = [s for s in segments if not s["inside"] and s["anchor"] == anchor]
+        side.sort(key=lambda s: s["edge"], reverse=anchor == "start")
+        for inner, outer in zip(side, side[1:]):
+            close = abs(outer["edge"] - inner["edge"]) < _LABEL_INSIDE_MIN
+            outer["row"] = 1 if close and not inner["row"] else 0
 
 
 @register.inclusion_tag("components/charts/split_bar.html")
@@ -144,12 +153,15 @@ def split_bar(items, unit="cuestionario", dagger="", label=""):
                 "center": round(seg["x"] + seg["width"] / 2, 3),
                 "edge": seg["x"] if left else round(seg["x"] + seg["width"], 3),
                 "anchor": "start" if left else "end",
+                "row": 0,
             }
         )
+    _stack_colliding(segments)
     return {
         "segments": segments,
         "key": key,
         "outside": any(not s["inside"] for s in segments),
+        "stacked": any(s["row"] for s in segments),
         "aria_label": label or "; ".join(s["description"] for s in segments),
     }
 
