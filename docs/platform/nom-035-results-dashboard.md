@@ -9,7 +9,7 @@ Current — implemented in `apps/nom035/results.py` and `apps/core`; the page is
 
 Roles holding `can_view_insights` open a dedicated **Resultados** page for a
 company and read one NOM-035 survey assignment at a time. A main chart shows how
-the final score — or one categoría chosen in **Mostrando** — distributes across
+the final score — or the categoría chosen in **Categoría** — distributes across
 the five Niveles de Riesgo, with its average, median and range against the
 official threshold bands one toggle away. Beside it, the categorías (or, with a
 categoría chosen, its dominios) each show their distribution and the share in
@@ -36,15 +36,15 @@ downloadable report in mind (`docs/internal/meetings/20260803.md`).
 
 - A results page per company, one NOM-035 `SurveyAssignment` at a time, chosen
   from a selector.
-- **Mostrando**: a second selector that switches the page between the final
+- **Categoría**: a second selector that switches the page between the final
   score and one categoría. It changes what is measured, not who is counted.
-- A sticky strip with the *Mostrando* chip, the filters as removable chips, the
+- A sticky strip with the *Categoría* chip, the filters as removable chips, the
   size of the group and *Filtros*, and a filter dialog (sexo, edad, área,
   localidad) that re-renders the results in place.
 - Filtering from the charts: an age column, an área row.
 - The main chart (distribution or statistics), the categoría column, and the
   cards for participation, Guía I and respondent profile.
-- A *Por área* list drawn for what *Mostrando* measures.
+- A *Por área* list drawn for what *Categoría* measures.
 - The small-group and complement suppression rule for viewers without
   `can_view_small_groups`.
 - A stored `SubmissionScore.guia1_event` column and the `can_view_small_groups`
@@ -157,10 +157,10 @@ computing each respondent's age.
 One form (`<form id="results-filters">`) wraps a grey board, top to bottom:
 
 1. **The pickers** — a white card holding the survey selector (*Encuesta*) and
-   **Mostrando** (*Calificación final* or one categoría of the assignment's
-   variant). They scroll away with the page.
+   **Categoría** (*Todas (calificación final)*, which measures the final score,
+   or one categoría of the assignment's variant). They scroll away with the page.
 2. **The sticky strip** (`#results-strip`) — pinned to the top of the viewport.
-   Left, `#results-summary` (`_summary.html`): the *Mostrando* chip, the filters
+   Left, `#results-summary` (`_summary.html`): the *Categoría* chip, the filters
    as removable chips and the size of the group. Right, *Filtros* with its
    count and, from `sm`, *Limpiar filtros* while any filter is active.
 3. **The body** (`#results-body`, `_body.html`) — the blocks below.
@@ -168,7 +168,7 @@ One form (`<form id="results-filters">`) wraps a grey board, top to bottom:
 `_fragment.html`, the in-place response, is the summary parked in a hidden
 element followed by `_body.html`.
 
-| Block | Partial (`templates/core/results/`) | Depends on *Mostrando* |
+| Block | Partial (`templates/core/results/`) | Depends on *Categoría* |
 |---|---|---|
 | Main box: the final score or the chosen categoría, as *Distribución* or *Estadísticas* | `_hero.html` | yes |
 | Categorías (or, with a categoría chosen, its dominios) | `_column.html` | yes |
@@ -181,9 +181,10 @@ levels as cells) are the small distribution drawings, `_ndr_legend.html` the
 five-level legend and `_suppressed.html` the small-group message.
 `apps/core/results_page.py` shapes what the templates read from `Results`.
 
-**The strip.** The *Mostrando* chip is dark: it says what is measured, not who is
-counted. With the final score it is plain text; with a categoría it is a link
-that returns to the final score. Each active filter is a solid primary chip
+**The strip.** The *Categoría* chip is dark: it says what is measured, not who is
+counted. With the final score it is plain text reading *Categoría: Todas
+(calificación final)*; with a categoría it is a link that names it and returns
+to the final score. Each active filter is a solid primary chip
 naming its dimension (*Sexo: Femenino*, *Edad: 25–29*, *Área: Operaciones*) with
 an ✕ that removes it. With no filter the group reads *Toda la empresa*. The size
 reads *"— 6 de 12 colaboradores"* when a filter narrows the group and
@@ -221,7 +222,7 @@ the name, a thin distribution bar, a pill with the percent of colaboradores in
 Opened, a categoría shows its five levels as cells, its average and median
 against its maximum, its dominios on the deeper dominio ramp (name, bar, percent
 in alto o muy alto) and **Mostrar esta categoría, con sus estadísticas**, which
-chooses it in *Mostrando*. With a categoría chosen the column lists its dominios
+chooses it in *Categoría*. With a categoría chosen the column lists its dominios
 instead: each opens to its levels, a statistics row and a range strip, on the
 dominio ramp, under a *Dominios* legend. A dominio whose whole conditional block
 was skipped has no `GroupScore` row, so its *n* can be lower than the
@@ -255,7 +256,7 @@ name; a retired área (`is_active=False`) appears only while it still has
 registered members or respondents. A "Sin área" row follows, last, when some
 respondent has no área of this company. Each row shows the área's name (a link
 that adds it to the filters, unless it is selected), *"n de N respondieron"*
-(*Sin área* has no *N*), a distribution bar for what *Mostrando* measures,
+(*Sin área* has no *N*), a distribution bar for what *Categoría* measures,
 five colour-and-percent pairs beneath it and the percent in alto o muy alto at
 the right. A round button at the row's end does what the name does; on a
 selected área the row is tinted and the button is a solid ✕ that removes the
@@ -279,9 +280,10 @@ a value.
 
 At 360px the page is one column with no horizontal scroll, in this order:
 pickers, strip, main box, categorías, participation, Guía I, quienes
-respondieron, por área. The pickers stack, each full width. The strip stays one
-line: its chips and size scroll sideways inside it, and *Filtros* stays pinned at
-its right; *Limpiar filtros* is only in the dialog. The main box puts the figure
+respondieron, por área. The pickers stack, each full width. The strip is one
+row: its chips and size scroll sideways inside it, and *Filtros* stays pinned at
+its right; *Limpiar filtros* is only in the dialog. The *Categoría* chip is no
+wider than the space beside *Filtros* and wraps a long name onto more lines. The main box puts the figure
 above the chart. Stem labels are three short lines, so five fit the width. The
 sex and age cards stack in one column from `md`; the age columns are narrow on a
 phone but full height. *Por área* rows put the name and its button on one line,
@@ -309,7 +311,7 @@ applies at two levels, and área rows carry one more rule on top:
   shown, whatever its size.
 - **Each área row**, "Sin área" included. *S* is the row's respondents and *B* is
   the group. If the rule fails, the row shows the same message in place of its
-  distribution — also when no filter is active, and for whatever *Mostrando*
+  distribution — also when no filter is active, and for whatever *Categoría*
   measures.
 - **The hidden total.** The group's final distribution is shown with exact
   counts, so hidden rows would be recoverable as that distribution minus the
@@ -337,13 +339,13 @@ possible; this is a known limitation.
 ### In-place filtering
 
 The page is one GET form, so it works without JavaScript by reloading. The
-pickers (*Encuesta*, *Mostrando*) are fields of it. The strip's *Filtros* opens
+pickers (*Encuesta*, *Categoría*) are fields of it. The strip's *Filtros* opens
 the shared filter dialog (`components/_filter_dialog.html`,
 `static/ts/filter_dialog.ts`; see `design-system.md`): chips for sexo (picking the
 chosen one again clears it), edad and área, and for localidad when the company
 has more than one, over *Limpiar filtros* and *Aplicar filtros*. The view builds
 the groups as `filter_groups` and the link that clears the filters while keeping
-the survey and *Mostrando* as `clear_url`.
+the survey and *Categoría* as `clear_url`.
 
 `static/ts/results_dashboard.ts` enhances it. Changing a picker or pressing
 *Aplicar filtros* fetches the matching `…/fragmento/` URL (the form's
@@ -359,15 +361,15 @@ persistent, visually hidden `<p id="results-status" aria-live="polite">`, so a
 screen reader announces the new group once; `#results-body` itself is not a live
 region.
 
-Filter chips, the *Mostrando* chip, the área names and buttons, the age columns
+Filter chips, the *Categoría* chip, the área names and buttons, the age columns
 and the categorías' *Mostrar esta categoría* links carry `data-results-link`:
 clicking one sets the form's controls from the link's query string — a control
 whose parameter is absent returns to its empty option, which is how ✕ on
-*Mostrando* returns to the final score — and runs the same swap, as does any
+*Categoría* returns to the final score — and runs the same swap, as does any
 other link inside the body back to this page (the empty state's *Limpiar
 filtros*). The link is gone after the swap, so focus moves to the group line
 (`tabindex="-1"`). The bar's *Limpiar filtros* clears the chips and applies,
-keeping whichever survey and *Mostrando* are selected. The company's áreas and
+keeping whichever survey and *Categoría* are selected. The company's áreas and
 localidades do not depend on the assignment, so the dialog is never re-rendered.
 
 The main box's behavior is client-only and holds nothing the server does not also
@@ -468,12 +470,12 @@ in the levels of `AT_RISK` (Alto and Muy alto). A `ParticipationRow` carries
 suppressed — read through `categoria_slices(key)`; it is excluded from equality
 and from a report's frozen snapshot. `categoria_options(assignment)` lists the
 (key, label) of the categorías the assignment's variant measures, for
-*Mostrando*. The chips and group line are built by the view from the query, not
+*Categoría*. The chips and group line are built by the view from the query, not
 stored in `Results`.
 
 `apps/core/results_page.py` turns a `Results` into what the templates draw:
 `Group` pairs a distribution row with its statistics row (and its dominios) and
-carries `levels` and the `view_url` that chooses it in *Mostrando*; `hero_for`
+carries `levels` and the `view_url` that chooses it in *Categoría*; `hero_for`
 picks the main box and the column for a `ver`; `area_rows`, `participation_card`,
 `sex_card`, `age_card` and `guia1_card` shape the rest; `with_valid_ver` drops a
 `ver` the variant does not measure.
@@ -572,9 +574,9 @@ runner; its behavior is checked in the browser.
   report read it, and a filter that scrolls out of view is easy to lose track
   of. The strip also holds what is measured, so "what" and "for whom" are both
   in view wherever the page is scrolled.
-- Decision: What is measured (*Mostrando*) is separate from who is counted (the
+- Decision: What is measured (*Categoría*) is separate from who is counted (the
   filters), and is not a filter.
-  Reason: A filter changes the group; *Mostrando* changes the question asked of
+  Reason: A filter changes the group; *Categoría* changes the question asked of
   the same group. Participación, Guía I and Quienes respondieron do not change
   with it. The strip marks both, but only a real filter turns *Filtros* solid.
 - Decision: Filters can be applied from the charts (an área row, an age column),

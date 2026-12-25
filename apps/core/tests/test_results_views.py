@@ -354,7 +354,7 @@ def test_the_sticky_strip_says_what_is_shown_and_for_whom(
     plain = client.get(url).content.decode()
     strip = plain[plain.index('id="results-strip"') : plain.index("<dialog")]
     assert "sticky top-0" in strip
-    assert "Mostrando: Calificación final" in strip
+    assert "Categoría: Todas (calificación final)" in strip
     assert "Toda la empresa" in strip and "6</span> colaboradores" in strip
     assert "data-filter-count" in strip  # Filtros lives in the strip
 
@@ -362,8 +362,8 @@ def test_the_sticky_strip_says_what_is_shown_and_for_whom(
         url, {"ver": cfg.CAT_AMBIENTE, "area": setup["area"].pk}
     ).content.decode()
     strip = chosen[chosen.index('id="results-strip"') : chosen.index("<dialog")]
-    assert "Mostrando: Ambiente de trabajo" in strip
-    assert "Volver a la calificación final" in strip
+    assert "Categoría: Ambiente de trabajo" in strip
+    assert "Volver a todas las categorías" in strip
     assert setup["area"].name in strip and "Quitar filtro" in strip
 
 
