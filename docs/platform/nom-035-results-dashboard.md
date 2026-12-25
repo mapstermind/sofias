@@ -230,8 +230,9 @@ categoría's.
 
 **Participación.** *Registrados* (the colaboradores on the roster in the
 group's filtered scope, activated or not), *Respondieron* (the group's scored
-questionnaires), *Pendientes*, the overall percent and a row of marks, one per
-*k* registered people so the row never exceeds 45 marks. Someone who has not
+questionnaires) and *Pendientes*, under a ring with the overall percent in its
+centre: the primary arc is who responded and the neutral gap who is pending,
+starting at 12 o'clock. Someone who has not
 activated has no área, sexo or date of birth yet, so they count only while no
 área, sexo, edad or localidad filter is set.
 

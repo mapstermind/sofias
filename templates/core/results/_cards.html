@@ -6,21 +6,19 @@ The second row: participation, Guía I and who answered. None of it changes with
 {% localize off %}
 <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
   <section class="min-w-0 rounded-3xl bg-white p-6" aria-labelledby="participacion-titulo">
-    <div class="flex items-baseline justify-between gap-3">
-      <h2 id="participacion-titulo" class="text-base font-semibold text-neutral-900">Participación</h2>
-      {% if participation_card.percent is not None %}<span class="text-2xl font-medium text-neutral-900 tabular-nums">{{ participation_card.percent }} %</span>{% endif %}
+    <h2 id="participacion-titulo" class="text-base font-semibold text-neutral-900">Participación</h2>
+    <div class="relative mx-auto mt-4 size-44">
+      <svg class="size-full -rotate-90" viewBox="0 0 100 100" role="img" aria-label="{{ participation_card.responded }} de {{ participation_card.registered }} personas registradas respondieron">
+        <circle cx="50" cy="50" r="42" fill="none" stroke-width="12" class="stroke-neutral-200"></circle>
+        <circle cx="50" cy="50" r="42" fill="none" stroke-width="12" class="stroke-primary-600" pathLength="100" stroke-dasharray="{{ participation_card.share }} 100"></circle>
+      </svg>
+      {% if participation_card.percent is not None %}<span class="absolute inset-0 flex items-center justify-center text-3xl font-medium text-neutral-900 tabular-nums">{{ participation_card.percent }} %</span>{% endif %}
     </div>
-    <dl class="mt-4 grid grid-cols-3 gap-2">
-      <div class="border-l border-neutral-300 pl-2.5"><dt class="text-sm text-neutral-500">Registrados</dt><dd class="mt-1 text-2xl font-medium tabular-nums">{{ participation_card.registered }}</dd></div>
+    <dl class="mt-5 grid grid-cols-3 gap-2">
+      <div class="border-l-2 border-transparent pl-2.5"><dt class="text-sm text-neutral-500">Registrados</dt><dd class="mt-1 text-2xl font-medium tabular-nums">{{ participation_card.registered }}</dd></div>
       <div class="border-l-2 border-primary-600 pl-2.5"><dt class="text-sm text-neutral-500">Respondieron</dt><dd class="mt-1 text-2xl font-medium tabular-nums">{{ participation_card.responded }}</dd></div>
-      <div class="border-l border-neutral-300 pl-2.5"><dt class="text-sm text-neutral-500">Pendientes</dt><dd class="mt-1 text-2xl font-medium tabular-nums">{{ participation_card.pending }}</dd></div>
+      <div class="border-l-2 border-neutral-200 pl-2.5"><dt class="text-sm text-neutral-500">Pendientes</dt><dd class="mt-1 text-2xl font-medium tabular-nums">{{ participation_card.pending }}</dd></div>
     </dl>
-    {% if participation_card.ticks %}
-      <div class="mt-5 flex h-11 items-end justify-between" role="img" aria-label="{{ participation_card.responded }} de {{ participation_card.registered }} personas registradas respondieron">
-        {% for on in participation_card.ticks %}<span class="w-[3px] rounded-full {% if on %}h-11 bg-primary-600{% else %}h-7 bg-neutral-300{% endif %}"></span>{% endfor %}
-      </div>
-      <p class="mt-2 text-sm text-neutral-500">Cada marca equivale a {{ participation_card.per_tick }} persona{{ participation_card.per_tick|pluralize }} registrada{{ participation_card.per_tick|pluralize }}.</p>
-    {% endif %}
   </section>
 
   {% if guia1_card %}
