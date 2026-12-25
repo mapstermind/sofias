@@ -87,16 +87,11 @@ it anywhere.
 - Spanish `AppConfig.verbose_name` on the five apps that own models.
 - Branded admin chrome.
 - Spanish `auth_permission` names (see [Permission names](#permission-names)).
-- **Authorization role labels.** The four groups keep their English
-  `auth.Group.name` (`Admins`, `Principal Exec`, `Secondary Exec`, `Employees`)
-  — the stored lookup key, matched by string and accepted as a value of the CSV
-  importer's `group` column — and are displayed through the Spanish labels
-  declared in `apps/accounts/roles.py`: *Administrador*, *Ejecutivo principal*,
-  *Ejecutivo secundario*, *Empleado*. Everything a user reads reaches the screen
-  through those labels; the stored name is a key, in the same way
-  `UserProfile.Sex` stores `male` and shows *Masculino*. Renaming the stored
-  values is tracked in
-  [`docs/internal/open-findings.md`](../internal/open-findings.md).
+- **Authorization role names.** The four groups are stored under the names a
+  user reads — *Administrador*, *Ejecutivo principal*, *Ejecutivo secundario*,
+  *Empleado* — declared in `apps/accounts/roles.py`. The same words are matched
+  by permission checks, listed on the admin's Grupos page and typed into the CSV
+  importer's `group` column.
 
 **Not covered:**
 
@@ -148,7 +143,7 @@ population.
 | One answer within an attempt | **respuesta** | contestación |
 | The NOM-035 result for a submission | **valoración** | puntuación, evaluación |
 | A report signatory's job title | **puesto** | cargo, posición |
-| The `Employees` role specifically | **empleado** | colaborador, operativo |
+| The `Empleado` role specifically | **empleado** | colaborador, operativo |
 | One person's completed survey, counted for an executive | **cuestionario contestado** | respuesta |
 | The 5-character code typed at activation | **código de empresa** | código de referencia |
 | The 9-digit code for the first sign-in | **código de acceso** | código temporal de acceso |

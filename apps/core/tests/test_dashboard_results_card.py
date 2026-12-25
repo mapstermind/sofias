@@ -14,7 +14,7 @@ def test_dashboard_links_to_results(
 ):
     company = make_company()
     admin = make_user_with_profile(email="a@x.mx", company=company)
-    admin.groups.add(bootstrap_groups["Admins"])
+    admin.groups.add(bootstrap_groups["Administrador"])
     survey = Survey.objects.create(
         key="nom035", title="NOM-035", status=Survey.Status.PUBLISHED
     )

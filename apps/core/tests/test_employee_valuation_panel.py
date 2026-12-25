@@ -14,7 +14,7 @@ def test_panel_shows_ndr_for_insights_user(
 ):
     company = make_company()
     admin = make_user_with_profile(email="admin@x.mx", company=company)
-    admin.groups.add(bootstrap_groups["Admins"])
+    admin.groups.add(bootstrap_groups["Administrador"])
     employee = make_user_with_profile(email="emp@x.mx", company=company)
     assignment = SurveyAssignment.objects.create(
         company=company,
@@ -44,7 +44,7 @@ def test_panel_shows_scores_and_hierarchy(
 
     company = make_company()
     admin = make_user_with_profile(email="admin2@x.mx", company=company)
-    admin.groups.add(bootstrap_groups["Admins"])
+    admin.groups.add(bootstrap_groups["Administrador"])
     employee = make_user_with_profile(email="emp2@x.mx", company=company)
     assignment = SurveyAssignment.objects.create(
         company=company,
@@ -96,7 +96,7 @@ def test_dominio_badges_use_the_dominio_tier(
 
     company = make_company()
     admin = make_user_with_profile(email="admin3@x.mx", company=company)
-    admin.groups.add(bootstrap_groups["Admins"])
+    admin.groups.add(bootstrap_groups["Administrador"])
     employee = make_user_with_profile(email="emp3@x.mx", company=company)
     assignment = SurveyAssignment.objects.create(
         company=company,

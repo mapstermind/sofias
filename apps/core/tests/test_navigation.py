@@ -27,7 +27,7 @@ def member(make_user_with_profile, company, bootstrap_groups):
 @pytest.fixture
 def admin(make_user, bootstrap_groups):
     user = make_user(email="admin@example.com")
-    user.groups.add(bootstrap_groups["Admins"])
+    user.groups.add(bootstrap_groups["Administrador"])
     return user
 
 
@@ -54,8 +54,8 @@ def test_an_admin_sees_every_section(admin, company):
 @pytest.mark.parametrize(
     "group, expected",
     [
-        ("Principal Exec", ["Tablero", "Colaboradores", "Resultados"]),
-        ("Secondary Exec", ["Tablero", "Colaboradores"]),
+        ("Ejecutivo principal", ["Tablero", "Colaboradores", "Resultados"]),
+        ("Ejecutivo secundario", ["Tablero", "Colaboradores"]),
     ],
 )
 def test_an_executive_sees_the_sections_they_may_open(member, company, group, expected):
@@ -65,7 +65,7 @@ def test_an_executive_sees_the_sections_they_may_open(member, company, group, ex
 
 
 def test_an_employee_gets_no_sections(member, company):
-    user = member("Employees")
+    user = member("Empleado")
     assert sections(_request(user, "/encuestas/"), company, False) == []
 
 
@@ -73,7 +73,7 @@ def test_no_company_gives_no_sections(admin):
     assert sections(_request(admin, "/empresas/"), None, True) == []
 
 
-@pytest.mark.parametrize("group", ["Principal Exec", "Secondary Exec"])
+@pytest.mark.parametrize("group", ["Ejecutivo principal", "Ejecutivo secundario"])
 def test_every_offered_section_opens_for_that_role(client, member, company, group):
     user = member(group)
     client.force_login(user)
@@ -98,7 +98,7 @@ def test_every_offered_section_opens_for_an_admin(client, admin, company):
     ],
 )
 def test_the_page_lights_its_section(member, company, path, active):
-    user = member("Principal Exec")
+    user = member("Ejecutivo principal")
     items = sections(_request(user, path), company, False)
     assert [i["label"] for i in items if i["active"]] == [active]
 
@@ -124,7 +124,7 @@ def test_a_survey_page_offers_the_way_back_to_an_executive(
     client, member, active_assignment
 ):
     """A survey page has no sections, so the header names the way to the viewer's surveys."""
-    client.force_login(member("Principal Exec"))
+    client.force_login(member("Ejecutivo principal"))
     html = client.get(f"/encuestas/asignados/{active_assignment.pk}/").content.decode()
     assert 'href="/encuestas/"' in html and "Mis encuestas</a>" in html
 
@@ -139,15 +139,15 @@ def test_an_admin_sees_the_company_context_and_the_lit_section(client, admin, co
 
 
 def test_an_executive_gets_no_company_list_link(client, member, company):
-    client.force_login(member("Principal Exec"))
+    client.force_login(member("Ejecutivo principal"))
     html = client.get("/tablero-empresa/").content.decode()
     assert 'href="/empresas/"' not in html
     assert "Secciones de la empresa" in html
 
 
 def test_employee_detail_links_back_to_the_filtered_roster(client, member, company):
-    viewer = member("Principal Exec")
-    other = member("Employees", email="otra@example.com")
+    viewer = member("Ejecutivo principal")
+    other = member("Empleado", email="otra@example.com")
     client.force_login(viewer)
     html = client.get(
         f"/tablero-empresa/colaboradores/{other.pk}/?q=ana"
@@ -157,7 +157,7 @@ def test_employee_detail_links_back_to_the_filtered_roster(client, member, compa
 
 
 def test_a_respondent_gets_a_named_way_home(client, member, active_assignment):
-    client.force_login(member("Employees"))
+    client.force_login(member("Empleado"))
     on_list = client.get("/encuestas/").content.decode()
     on_form = client.get(
         f"/encuestas/asignados/{active_assignment.pk}/"
@@ -168,7 +168,7 @@ def test_a_respondent_gets_a_named_way_home(client, member, active_assignment):
 
 
 def test_the_user_menu_names_the_role_and_logs_out(client, member, company):
-    client.force_login(member("Principal Exec"))
+    client.force_login(member("Ejecutivo principal"))
     html = client.get("/tablero-empresa/").content.decode()
     assert "Ejecutivo principal" in html
     assert 'action="/cuentas/cerrar-sesion/"' in html

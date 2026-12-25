@@ -282,7 +282,7 @@ may be revised. Each of those changes has to be one edit.
     disabled, busy), a demo form (`apps/core/styleguide.py`) empty and with errors, every alert
     tone, the status pills and risk badges, cards, the account screens' panel and `btn-glow`, a card link, a link and chips, a likert
     question's answer rows, a dialog, and every icon by name. It is shown to members of the
-    Admins group and superusers, and to every visitor when `DEBUG` is on
+    `Administrador` group and superusers, and to every visitor when `DEBUG` is on
     (`styleguide.can_view_styleguide`); everyone else gets a 404.
   - **Navigation.** Every signed-in page has one header row (`base_app.html`): the logo, the
     company's sections, and the user menu. It is 56px on a phone and 60px from `lg`.

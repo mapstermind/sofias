@@ -21,7 +21,7 @@ def test_an_employee_gets_a_404(
     client, make_user_with_profile, company, bootstrap_groups
 ):
     user = make_user_with_profile(email="empleado@example.com", company=company)
-    user.groups.add(bootstrap_groups["Employees"])
+    user.groups.add(bootstrap_groups["Empleado"])
     client.force_login(user)
     assert client.get(URL).status_code == 404
 
@@ -29,7 +29,7 @@ def test_an_employee_gets_a_404(
 @pytest.fixture
 def admin_page(client, make_user, bootstrap_groups):
     user = make_user(email="admin@example.com")
-    user.groups.add(bootstrap_groups["Admins"])
+    user.groups.add(bootstrap_groups["Administrador"])
     client.force_login(user)
     with override_settings(DEBUG=False):
         response = client.get(URL)

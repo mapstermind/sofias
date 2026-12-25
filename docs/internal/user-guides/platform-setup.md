@@ -91,7 +91,7 @@ python manage.py seed_nom035_survey
 ```
 
 - `migrate` creates the tables. It also gives the permissions their Spanish names.
-- `bootstrap_groups` creates the four role groups — `Admins`, `Principal Exec`, `Secondary Exec`, `Employees` — and their permissions. It needs `migrate` to have run first.
+- `bootstrap_groups` creates the four role groups — `Administrador`, `Ejecutivo principal`, `Ejecutivo secundario`, `Empleado` — and their permissions. It needs `migrate` to have run first.
 - `seed_nom035_survey` loads the NOM-035 questionnaire. Without it there is no survey to assign to a company.
 
 Both commands are safe to run again; they bring the groups and the survey back to their defined state.
@@ -107,11 +107,11 @@ It asks for a username, an email and a password.
 - **Type the email in lowercase.** The public login looks people up by their lowercased email, so `Ana@Empresa.com` would never match.
 - The username is only used to sign in to the administration panel.
 
-Then put that account in the `Admins` group:
+Then put that account in the `Administrador` group:
 
 1. Run the server (step 7) and sign in at `/admin/` with the username and password.
 2. Go to **Cuentas → Usuarios** and open your account.
-3. Under **Permisos → Grupos**, add **Admins** and save.
+3. Under **Permisos → Grupos**, add **Administrador** and save.
 
 Without the group, the public login sends a superuser to the profile-activation page, which tells them their account has no company — operators do not belong to a company. With it, they land on the company list.
 

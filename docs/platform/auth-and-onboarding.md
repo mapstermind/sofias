@@ -125,7 +125,7 @@ who can create the unattributed submission it exists to prevent. Operators do no
 hold it, so they pass through without an admin-specific exemption and without
 needing a `UserProfile` at all; this is also what stops the activation page and
 the app home from redirecting to each other forever. Keying on the permission
-rather than the `Admins` group name means a directly granted permission is gated
+rather than the `Administrador` group name means a directly granted permission is gated
 identically to group membership.
 
 A respondent with no profile row is treated as unactivated and sent to the same
@@ -201,8 +201,8 @@ Logout is POST-only at `/cuentas/cerrar-sesion/`.
 | `/cuentas/primer-ingreso/` | POST | `email`, `setup_access_code` | Login and password-change redirect or form errors | Marks valid setup code used and clears its stored code. |
 | `/cuentas/cambiar-contrasena/` | GET | authenticated user | Password-change form or redirect | Requires login. Users without `must_change_password` are rerouted through post-login routing. |
 | `/cuentas/cambiar-contrasena/` | POST | `new_password1`, `new_password2` | Redirect or form errors | Uses Django password validators. |
-| `/cuentas/completar-perfil/` | GET | authenticated user | Activation form, account-linked error, no-áreas notice, or redirect | Requires login. Admins skip activation. Localidad picker rendered only when the company has >1. |
-| `/cuentas/completar-perfil/` | POST | `reference_code`, `first_name`, `paternal_last_name`, optional `maternal_last_name`, `sex`, `date_of_birth`, `area`, optional `location` | Activate profile and redirect or form errors | Admins skip activation even on POST. Área/localidad pks are validated against the user's own company. User and profile rows are written in one transaction. |
+| `/cuentas/completar-perfil/` | GET | authenticated user | Activation form, account-linked error, no-áreas notice, or redirect | Requires login. An Administrador skips activation. Localidad picker rendered only when the company has >1. |
+| `/cuentas/completar-perfil/` | POST | `reference_code`, `first_name`, `paternal_last_name`, optional `maternal_last_name`, `sex`, `date_of_birth`, `area`, optional `location` | Activate profile and redirect or form errors | An Administrador skips activation even on POST. Área/localidad pks are validated against the user's own company. User and profile rows are written in one transaction. |
 | `/cuentas/cerrar-sesion/` | POST | authenticated or anonymous session | Logout and redirect | GET and other methods return 405. |
 | `python manage.py bootstrap_groups` | command | none | Creates or syncs auth groups | Idempotently assigns custom `accounts.Role` permissions. |
 
@@ -268,12 +268,12 @@ Logout is POST-only at `/cuentas/cerrar-sesion/`.
   - Password change.
   - Profile activation.
 - Admin-group behavior:
-  - Users in the `Admins` group skip profile activation. This is intentionally group-name based: `apps/accounts/roles.py` holds the canonical group contract — the four `auth.Group.name` values, their Spanish display labels and their URL slugs — and `bootstrap_groups` reads its group names from there.
+  - Users in the `Administrador` group skip profile activation. This is intentionally group-name based: `apps/accounts/roles.py` holds the canonical group contract — the four `auth.Group.name` values and their URL slugs — and `bootstrap_groups` reads its group names from there.
 - Middleware behavior:
   - Authenticated users with `must_change_password=True` are redirected to password change except on password-change, logout, static, and admin paths.
 - Custom permissions:
   - `accounts.Role` defines project permissions used elsewhere in the app.
-  - `bootstrap_groups` creates/syncs the four groups it reads from `apps/accounts/roles.py`: `Admins`, `Principal Exec`, `Secondary Exec`, and `Employees`.
+  - `bootstrap_groups` creates/syncs the four groups it reads from `apps/accounts/roles.py`: `Administrador`, `Ejecutivo principal`, `Ejecutivo secundario`, and `Empleado`.
 
 ## Error behavior
 
@@ -420,7 +420,7 @@ Logout is POST-only at `/cuentas/cerrar-sesion/`.
 - OTP verification must reject a hidden email that differs from the session `otp_email`, including when debug bypass would otherwise apply.
 - Missing profile and missing company remain intentionally indistinguishable to the user; both show the generic account-not-linked message.
 - Password and setup-code fallback paths have no application-level rate limit for now. Revisit if either becomes a common or higher-risk path.
-- Admin activation bypass remains coupled to the canonical `Admins` group name for now.
+- Admin activation bypass remains coupled to the canonical `Administrador` group name for now.
 
 ## Linked ADRs
 

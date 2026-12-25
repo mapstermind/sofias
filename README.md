@@ -59,7 +59,7 @@ python manage.py createsuperuser      # use a lowercase email
 python manage.py runserver
 ```
 
-Then sign in at `/admin/` and add your superuser to the **Admins** group
+Then sign in at `/admin/` and add your superuser to the **Administrador** group
 (Cuentas → Usuarios → Grupos). To onboard a client company, follow
 [`docs/internal/user-guides/user-onboarding.md`](docs/internal/user-guides/user-onboarding.md).
 
@@ -90,7 +90,7 @@ npm run watch:js
 
 Login is by email. The primary flow is a 6-digit OTP sent by email; fallbacks exist for password login and one-time 9-digit setup access codes (for users whose email cannot receive external mail). In `DEBUG`, code `000000` logs in any existing user.
 
-Authorization uses custom permissions (declared on `accounts.Role`) bundled into four groups created by `bootstrap_groups`: **Admins**, **Principal Exec**, **Secondary Exec**, and **Employees**. Views check permission codenames such as `can_view_dashboard` and `can_take_assigned_surveys`.
+Authorization uses custom permissions (declared on `accounts.Role`) bundled into four groups created by `bootstrap_groups`: **Administrador**, **Ejecutivo principal**, **Ejecutivo secundario**, and **Empleado**. Views check permission codenames such as `can_view_dashboard` and `can_take_assigned_surveys`.
 
 ## Testing
 

@@ -243,7 +243,7 @@ and nothing downstream could tell it apart from a legitimate one. `apps/nom035`
 independently refuses to label a score with an área from a different company, but
 that guard only cleans up a display symptom — the boundary is enforced here.
 
-Admins hold no `can_take_assigned_surveys` and have no profile, so they cannot
+Administradores hold no `can_take_assigned_surveys` and have no profile, so they cannot
 open a survey at all; there is no operator preview path today.
 
 The *Tus respuestas* strip on each of the company dashboard's survey cards is

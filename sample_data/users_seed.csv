@@ -1,9 +1,9 @@
 email,company_reference_code,group,auth_method
-ana.lopez@acme.mx,ACME1,Employees,otp
-maria.santos@acme.mx,ACME1,Employees,password
-jose.ramirez@acme.mx,ACME1,Employees,otp
-carlos.mendez@acme.mx,ACME1,Employees,otp
-laura.torres@acme.mx,ACME1,Principal Exec,password
-pedro.gomez@globx.mx,GLOBX,Employees,otp
-sofia.reyes@globx.mx,GLOBX,Secondary Exec,password
-diego.flores@globx.mx,GLOBX,Employees,otp
+ana.lopez@acme.mx,ACME1,Empleado,otp
+maria.santos@acme.mx,ACME1,Empleado,password
+jose.ramirez@acme.mx,ACME1,Empleado,otp
+carlos.mendez@acme.mx,ACME1,Empleado,otp
+laura.torres@acme.mx,ACME1,Ejecutivo principal,password
+pedro.gomez@globx.mx,GLOBX,Empleado,otp
+sofia.reyes@globx.mx,GLOBX,Ejecutivo secundario,password
+diego.flores@globx.mx,GLOBX,Empleado,otp

@@ -10,6 +10,7 @@ from django import forms
 from django.conf import settings
 from django.contrib.staticfiles import finders
 
+from apps.accounts.roles import ADMIN
 from apps.core.brand import palette_hex
 
 # The publish blockers' own wording (apps/reports/publishing.py), for the list alert.
@@ -28,7 +29,7 @@ def can_view_styleguide(user) -> bool:
         return True
     if not user.is_authenticated:
         return False
-    return user.is_superuser or user.groups.filter(name="Admins").exists()
+    return user.is_superuser or user.groups.filter(name=ADMIN).exists()
 
 
 class DemoForm(forms.Form):

@@ -20,6 +20,6 @@ codes `ACME1` and `GLOBX`, and the groups from `python manage.py bootstrap_group
 Reference codes are generated, not chosen, so create the companies first and edit
 the codes in these files to match.
 
-Load at least one **área** on each company before importing. Employees cannot
+Load at least one **área** on each company before importing. Empleados cannot
 finish activation without one, so a company with no áreas leaves every imported
 user stuck at the activation screen.

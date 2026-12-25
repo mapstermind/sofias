@@ -8,10 +8,10 @@ from apps.accounts import roles
 class TestRoleDefinitions:
     def test_declares_the_four_groups_in_display_order(self):
         assert roles.ROLE_NAMES == (
-            "Admins",
-            "Principal Exec",
-            "Secondary Exec",
-            "Employees",
+            "Administrador",
+            "Ejecutivo principal",
+            "Ejecutivo secundario",
+            "Empleado",
         )
 
     def test_labels_are_spanish_and_singular(self):
@@ -25,7 +25,7 @@ class TestRoleDefinitions:
     def test_employees_is_empleado_not_colaborador(self):
         """`colaborador` is the word for a person on the roster, whatever their
         role, so it cannot also name one of the four roles."""
-        assert roles.label_for_name("Employees") == "Empleado"
+        assert roles.label_for_name("Empleado") == "Empleado"
 
     def test_slugs_are_url_safe_spanish(self):
         assert [r.slug for r in roles.ROLES] == [
@@ -40,11 +40,11 @@ class TestRoleDefinitions:
         assert roles.label_for_name("Auditores") is None
 
     def test_labels_for_names_uses_declared_order_not_argument_order(self):
-        labels = roles.labels_for_names(["Employees", "Admins"])
+        labels = roles.labels_for_names(["Empleado", "Administrador"])
         assert labels == ["Administrador", "Empleado"]
 
     def test_labels_for_names_drops_unknown_groups(self):
-        assert roles.labels_for_names(["Auditores", "Employees"]) == ["Empleado"]
+        assert roles.labels_for_names(["Auditores", "Empleado"]) == ["Empleado"]
 
 
 class TestCanonicalNamesAreUsedEverywhere:
@@ -72,7 +72,7 @@ class TestSmallGroupsPermission:
             for name, codenames in GROUP_PERMISSIONS.items()
             if "can_view_small_groups" in codenames
         }
-        assert holders == {"Admins"}
+        assert holders == {"Administrador"}
 
     @pytest.mark.django_db
     def test_small_groups_permission_exists(self):
@@ -93,7 +93,7 @@ class TestEditReportPermission:
             for name, codenames in GROUP_PERMISSIONS.items()
             if "can_edit_report" in codenames
         }
-        assert holders == {"Admins"}
+        assert holders == {"Administrador"}
 
     @pytest.mark.django_db
     def test_edit_report_permission_exists(self):

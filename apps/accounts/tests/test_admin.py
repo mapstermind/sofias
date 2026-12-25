@@ -397,13 +397,13 @@ class TestUserAdminRoleColumn:
 
     def test_shows_the_spanish_label(self, make_user, bootstrap_groups):
         user = make_user(email="exec@example.com")
-        user.groups.add(bootstrap_groups["Principal Exec"])
+        user.groups.add(bootstrap_groups["Ejecutivo principal"])
 
         assert CustomUserAdmin.role_labels(None, user) == "Ejecutivo principal"
 
     def test_joins_several_roles_in_declared_order(self, make_user, bootstrap_groups):
         user = make_user(email="both@example.com")
-        user.groups.add(bootstrap_groups["Employees"], bootstrap_groups["Admins"])
+        user.groups.add(bootstrap_groups["Empleado"], bootstrap_groups["Administrador"])
 
         assert CustomUserAdmin.role_labels(None, user) == "Administrador, Empleado"
 
@@ -416,7 +416,7 @@ class TestUserAdminRoleColumn:
         self, staff_client, make_user, bootstrap_groups
     ):
         user = make_user(email="exec2@example.com")
-        user.groups.add(bootstrap_groups["Principal Exec"])
+        user.groups.add(bootstrap_groups["Ejecutivo principal"])
 
         response = staff_client.get("/admin/accounts/user/")
 
@@ -438,7 +438,7 @@ class TestUserAdminRoleColumn:
         def load_with(user_count, start):
             for i in range(start, start + user_count):
                 user = make_user(email=f"u{i}@example.com")
-                user.groups.add(bootstrap_groups["Employees"])
+                user.groups.add(bootstrap_groups["Empleado"])
             # Warm any per-process caches before counting.
             staff_client.get("/admin/accounts/user/")
             with CaptureQueriesContext(connection) as ctx:

@@ -39,14 +39,14 @@ def _h1_count(client, url):
     ],
 )
 def test_an_executive_page_has_one_title(client, as_group, name):
-    as_group("Principal Exec")
+    as_group("Ejecutivo principal")
     assert _h1_count(client, reverse(name)) == 1
 
 
 def test_the_employee_page_has_one_title(
     client, as_group, company, make_user_with_profile
 ):
-    as_group("Principal Exec")
+    as_group("Ejecutivo principal")
     employee = make_user_with_profile(email="emp@acme.mx", company=company)
     url = reverse("core:company_employee_detail", args=[employee.pk])
     assert _h1_count(client, url) == 1
@@ -54,13 +54,13 @@ def test_the_employee_page_has_one_title(
 
 def test_the_company_list_has_one_title(client, make_user, bootstrap_groups):
     admin = make_user(email="admin@x.mx")
-    admin.groups.add(bootstrap_groups["Admins"])
+    admin.groups.add(bootstrap_groups["Administrador"])
     client.force_login(admin)
     assert _h1_count(client, reverse("core:company_list")) == 1
 
 
 def test_a_respondents_pages_have_one_title(client, as_group, active_assignment):
-    as_group("Employees")
+    as_group("Empleado")
     assert _h1_count(client, reverse("core:employee_survey_list")) == 1
     url = reverse("surveys:survey_detail", args=[active_assignment.pk])
     assert _h1_count(client, url) == 1

@@ -8,7 +8,7 @@ from django.contrib.auth.models import Group, Permission
 def bootstrap_groups(db):
     """
     Create the four authorization groups with their permissions.
-    Required by verify_otp, which calls Group.objects.get(name="Employees").
+    Required by verify_otp, which calls Group.objects.get(name="Empleado").
     Declare this fixture explicitly on any test that exercises that flow.
 
     The permission map is imported rather than retyped, so a new permission is

@@ -94,11 +94,11 @@ class TestRole:
     def test_maps_the_slug_to_the_group_name(self):
         query = parse({"rol": "ejecutivo-principal"})
 
-        assert query.role_names == ("Principal Exec",)
+        assert query.role_names == ("Ejecutivo principal",)
         assert query.role_slugs == ("ejecutivo-principal",)
 
     def test_ignores_the_group_name_itself(self):
-        assert parse({"rol": "Principal Exec"}).role_names == ()
+        assert parse({"rol": "Ejecutivo principal"}).role_names == ()
 
     def test_ignores_an_unknown_role(self):
         assert parse({"rol": "gerente"}).role_names == ()
@@ -124,7 +124,7 @@ class TestMultiValueParsing:
     def test_repeated_rol_collects_group_names(self):
         params = QueryDict("rol=empleado&rol=administrador")
         query = roster.parse_roster_query(params, area_ids=set(), location_ids=set())
-        assert query.role_names == ("Admins", "Employees")
+        assert query.role_names == ("Administrador", "Empleado")
         assert query.role_slugs == ("administrador", "empleado")
 
     def test_role_order_is_declared_order_not_url_order(self):
@@ -132,7 +132,7 @@ class TestMultiValueParsing:
         the same selection read differently depending on click sequence."""
         params = QueryDict("rol=empleado&rol=administrador")
         query = roster.parse_roster_query(params, area_ids=set(), location_ids=set())
-        assert query.role_names == ("Admins", "Employees")
+        assert query.role_names == ("Administrador", "Empleado")
 
     def test_sexo_stays_single_valued(self):
         """Two values means selecting both equals selecting neither, so sexo is
@@ -206,7 +206,7 @@ class TestNarrowProfiles:
         )
         ana.profile.sex = UserProfile.Sex.FEMALE
         ana.profile.save()
-        ana.groups.add(bootstrap_groups["Employees"])
+        ana.groups.add(bootstrap_groups["Empleado"])
 
         beto = make_user_with_profile(
             email="beto@example.com",
@@ -219,7 +219,7 @@ class TestNarrowProfiles:
         )
         beto.profile.sex = UserProfile.Sex.MALE
         beto.profile.save()
-        beto.groups.add(bootstrap_groups["Principal Exec"])
+        beto.groups.add(bootstrap_groups["Ejecutivo principal"])
 
         return {
             "company": company,
@@ -329,7 +329,7 @@ class TestNarrowProfiles:
     ):
         """`__in` over an M2M duplicates rows without `.distinct()`; a
         colaborador must never appear twice on a roster."""
-        roster_company["ana"].groups.add(bootstrap_groups["Admins"])
+        roster_company["ana"].groups.add(bootstrap_groups["Administrador"])
         emails = self._emails(roster_company, rol=["empleado", "administrador"])
         assert emails == ["ana@example.com"]
         assert len(emails) == len(set(emails))

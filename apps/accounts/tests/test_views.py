@@ -233,7 +233,7 @@ class TestVerifyOTPView:
     ):
         email = "admin@example.com"
         user = make_user(email=email)
-        user.groups.add(bootstrap_groups["Admins"])
+        user.groups.add(bootstrap_groups["Administrador"])
         self._create_otp(email)
         self._set_session_email(client, email)
 
@@ -571,7 +571,7 @@ def _activation_post(company, **overrides):
 class TestSetupProfileView:
     def test_admin_get_redirects_to_home(self, client, make_user, bootstrap_groups):
         user = make_user(email="admin2@example.com")
-        user.groups.add(bootstrap_groups["Admins"])
+        user.groups.add(bootstrap_groups["Administrador"])
         client.force_login(user)
 
         response = client.get(SETUP_PROFILE_URL)
@@ -581,7 +581,7 @@ class TestSetupProfileView:
 
     def test_admin_post_redirects_to_home(self, client, make_user, bootstrap_groups):
         user = make_user(email="admin3@example.com")
-        user.groups.add(bootstrap_groups["Admins"])
+        user.groups.add(bootstrap_groups["Administrador"])
         client.force_login(user)
 
         response = client.post(SETUP_PROFILE_URL, {"reference_code": "XXXXX"})
@@ -1048,7 +1048,7 @@ class TestRequireProfileActivationMiddleware:
             company=make_company(),
             is_activated=False,
         )
-        user.groups.add(bootstrap_groups["Employees"])
+        user.groups.add(bootstrap_groups["Empleado"])
         client.force_login(user)
         return user
 
@@ -1106,7 +1106,7 @@ class TestRequireProfileActivationMiddleware:
         self, client, make_user_with_profile, make_company, bootstrap_groups
     ):
         user = make_user_with_profile(email="lista@example.com", company=make_company())
-        user.groups.add(bootstrap_groups["Employees"])
+        user.groups.add(bootstrap_groups["Empleado"])
         client.force_login(user)
 
         response = client.get("/encuestas/")
@@ -1116,7 +1116,7 @@ class TestRequireProfileActivationMiddleware:
     def test_operator_without_a_profile_is_not_gated(
         self, client, make_user, bootstrap_groups
     ):
-        """Admins never get a profile, so they must pass through — otherwise they
+        """Administradores never get a profile, so they must pass through — otherwise they
         would bounce between the activation page and home forever.
 
         They fall out on `can_take_assigned_surveys`, not on any admin-specific
@@ -1124,7 +1124,7 @@ class TestRequireProfileActivationMiddleware:
         unattributed submission this gate exists to prevent.
         """
         admin = make_user(email="operador@example.com")
-        admin.groups.add(bootstrap_groups["Admins"])
+        admin.groups.add(bootstrap_groups["Administrador"])
         client.force_login(admin)
 
         response = client.get(self.HOME_URL)
@@ -1139,7 +1139,7 @@ class TestRequireProfileActivationMiddleware:
         explicit bypass the root account gates itself out of the entire front
         end — and has no profile it could activate to escape."""
         root = make_user(email="root@example.com", is_staff=True, is_superuser=True)
-        root.groups.add(bootstrap_groups["Admins"])
+        root.groups.add(bootstrap_groups["Administrador"])
         client.force_login(root)
 
         response = client.get(self.HOME_URL)

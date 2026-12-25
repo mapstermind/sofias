@@ -69,7 +69,7 @@ time would answer half the question and send the operator back for the rest.
 - The card's accessibility: a named link per person rather than a card-sized
   one, and progress bars that report their value.
 - The terminology: *colaborador* for a person, *empleado* reserved for the
-  `Employees` role, including the `/colaboradores/` URLs.
+  `Empleado` role, including the `/colaboradores/` URLs.
 
 **Out of scope:**
 
@@ -329,7 +329,7 @@ Search and filters narrow what is displayed and never widen who may display it.
   Reason: the canonical list exists once instead of being retyped at each call
   site, which is what makes the eventual rename a small change.
 
-- Decision: `Employees` is labelled *Empleado*, and *colaborador* is the word
+- Decision: *Empleado* names that one role, and *colaborador* is the word
   for a person on the roster.
   Reason: the roster lists administradores and ejecutivos too, so it needs a
   word for "a person on this list" that is not also the name of one of the four

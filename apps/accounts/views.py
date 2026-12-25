@@ -26,6 +26,7 @@ from apps.accounts.models import (
     User,
     UserProfile,
 )
+from apps.accounts.roles import ADMIN
 
 _RATE_LIMIT_SECONDS = 30
 OTP_INVALID = (
@@ -52,7 +53,7 @@ def _redirect_after_login(user, request):
     if user.must_change_password:
         return redirect("accounts:change_password")
 
-    if not user.groups.filter(name="Admins").exists():
+    if not user.groups.filter(name=ADMIN).exists():
         try:
             profile = user.profile
         except UserProfile.DoesNotExist:
@@ -295,7 +296,7 @@ def _render_profile_setup(request, context):
 @login_required
 def setup_profile(request):
     """First-login activation — user confirms their company reference code."""
-    if request.user.groups.filter(name="Admins").exists():
+    if request.user.groups.filter(name=ADMIN).exists():
         return redirect(settings.LOGIN_REDIRECT_URL)
 
     try:

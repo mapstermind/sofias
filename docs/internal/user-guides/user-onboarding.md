@@ -15,7 +15,7 @@ Everything an operator does happens in the administration panel at `/admin/`. Th
 You need:
 
 - **A running platform with the NOM-035 survey loaded** — see [`platform-setup.md`](platform-setup.md).
-- **An operator account**: a superuser in the `Admins` group, created in [`platform-setup.md`](platform-setup.md#6-create-the-operator-account).
+- **An operator account**: a superuser in the `Administrador` group, created in [`platform-setup.md`](platform-setup.md#6-create-the-operator-account).
 
 ### Adding another operator
 
@@ -27,7 +27,7 @@ Operators are the only accounts created by hand; every client user comes from th
    - **Correo electrónico** — in lowercase. Public login looks it up exactly.
    - **Nombre(s)** and **Apellido paterno**.
    - **Es staff** and **Es superusuario** — both checked. *Es staff* lets them into `/admin/`; *Es superusuario* gives them every admin permission.
-   - **Grupos** — `Admins`. This is what the platform itself checks: without it the public login treats them as a collaborator with no company.
+   - **Grupos** — `Administrador`. This is what the platform itself checks: without it the public login treats them as a collaborator with no company.
 4. Save.
 
 Operators do not need a collaborator profile or a company.
@@ -68,11 +68,11 @@ Every client user — executives and employees alike — is created by importing
 
 ### Decide each person's role
 
-| Group (in the CSV) | Shown as | What they can do |
-|---|---|---|
-| `Principal Exec` | Ejecutivo principal | Their company's dashboard, the roster of collaborators and the NOM-035 results. Answers the survey. |
-| `Secondary Exec` | Ejecutivo secundario | The dashboard and the roster. No results or reports. Answers the survey. |
-| `Employees` | Empleado | Answers the survey. |
+| Group (in the CSV) | What they can do |
+|---|---|
+| `Ejecutivo principal` | Their company's dashboard, the roster of collaborators and the NOM-035 results. Answers the survey. |
+| `Ejecutivo secundario` | The dashboard and the roster. No results or reports. Answers the survey. |
+| `Empleado` | Answers the survey. |
 
 Executives answer the survey too — they are workers at the company like everyone else.
 
@@ -87,10 +87,10 @@ Build a file with four columns — `email`, `company_reference_code`, `group`, `
 
 ```csv
 email,company_reference_code,group,auth_method
-direccion@empresa.com,A1B2C,Principal Exec,otp
-rh@empresa.com,A1B2C,Secondary Exec,otp
-ana.lopez@empresa.com,A1B2C,Employees,otp
-carlos.ruiz@empresa.com,A1B2C,Employees,password
+direccion@empresa.com,A1B2C,Ejecutivo principal,otp
+rh@empresa.com,A1B2C,Ejecutivo secundario,otp
+ana.lopez@empresa.com,A1B2C,Empleado,otp
+carlos.ruiz@empresa.com,A1B2C,Empleado,password
 ```
 
 Download the report the import produces and check that every row says `created`. Keep it if any row used `password`: it is the only place the códigos de acceso appear.
@@ -173,7 +173,7 @@ When the response window ends, go to **Encuestas → Asignaciones de encuesta**,
 
 | What happens | Why, and what to do |
 |---|---|
-| An operator signs in and sees *Tu cuenta aún no tiene una empresa asignada* | Their account is not in the `Admins` group, so the platform treats it as a collaborator without a company. In `/admin/`, go to **Cuentas → Usuarios**, open the account, add **Admins** under **Grupos**, and save. Operators never need a company. |
+| An operator signs in and sees *Tu cuenta aún no tiene una empresa asignada* | Their account is not in the `Administrador` group, so the platform treats it as a collaborator without a company. In `/admin/`, go to **Cuentas → Usuarios**, open the account, add **Administrador** under **Grupos**, and save. Operators never need a company. |
 | A collaborator is told the company has no áreas | The company has no active área. Add one (step 1); they can then finish activating. |
 | "No hay ninguna cuenta con este correo" at login | The email isn't imported, or is typed differently. Check the import report; add them with a new CSV containing only that row. |
 | A login code never arrives | Check the platform's email settings ([`platform-setup.md`](platform-setup.md#4-configure-env)). If the company blocks external mail, that person needs the `password` path: delete their user and re-import them with `auth_method` = `password`. |
@@ -188,14 +188,14 @@ When the response window ends, go to **Encuestas → Asignaciones de encuesta**,
 - Códigos de acceso go to the company's trusted HR contact through an approved internal channel, never by email from SOFIA-S.
 - Treat the import report as sensitive while it holds códigos de acceso. Do not store it in shared folders unless access is restricted.
 - Do not use the código de empresa as a password, and share it only with the company it belongs to.
-- Give `Admins`, *Es staff* and *Es superusuario* only to platform operators, never to a client user.
+- Give `Administrador`, *Es staff* and *Es superusuario* only to platform operators, never to a client user.
 
 ## Checklist
 
 - [ ] The company exists, and its **Código de empresa** is copied.
 - [ ] The company has at least one active área (and its localidades, if any).
 - [ ] Every user is imported, and the import report shows `created` on every row.
-- [ ] Each person has the right group: `Principal Exec`, `Secondary Exec` or `Employees`.
+- [ ] Each person has the right group: `Ejecutivo principal`, `Ejecutivo secundario` or `Empleado`.
 - [ ] The company has a survey assignment with the right **Variante**, **Estado** *Activa*, and the agreed **Fecha límite**.
 - [ ] The company contact has the platform address and the Código de empresa.
 - [ ] HR has the códigos de acceso for every `password` user, through an internal channel.
