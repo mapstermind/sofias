@@ -7,13 +7,11 @@ suppressed group has no rows here either.
 """
 
 from dataclasses import dataclass, replace
-from math import ceil
 
 from apps.core.charts import StemChart, largest_remainder, stem_chart
 from apps.nom035.results import AT_RISK, PALETTE_DOMINIO, DistributionRow, StatsRow
 
 UNIT = ("colaborador", "colaboradores")
-MAX_TICKS = 45  # participation marks across the card, however large the company
 
 
 def _levels(slices) -> list[dict]:
@@ -133,16 +131,13 @@ def area_rows(results, ver: str) -> list[AreaRow]:
 def participation_card(results) -> dict:
     registered = results.registered
     responded = results.size
-    per_tick = max(1, ceil(registered / MAX_TICKS))
-    ticks = ceil(registered / per_tick) if registered else 0
-    answered = min(ticks, round(responded / per_tick))
     return {
         "registered": registered,
         "responded": responded,
         "pending": max(0, registered - responded),
         "percent": round(responded * 100 / registered) if registered else None,
-        "per_tick": per_tick,
-        "ticks": [i < answered for i in range(ticks)],
+        # The ring's arc, unrounded so that one pending person still leaves a gap.
+        "share": min(100, round(responded * 100 / registered, 2)) if registered else 0,
     }
 
 

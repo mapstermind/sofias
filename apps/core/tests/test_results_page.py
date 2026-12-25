@@ -68,12 +68,11 @@ def test_area_rows_follow_ver(results):
     assert (cat.n, cat.at_risk_percent) == (6, 50)  # alto + 2 muy alto of 6
 
 
-def test_participation_card_has_one_mark_per_few_accounts(results):
+def test_participation_card_fills_the_ring_when_everyone_answered(results):
     card = results_page.participation_card(results)
     assert (card["registered"], card["responded"], card["pending"]) == (6, 6, 0)
     assert card["percent"] == 100
-    assert card["per_tick"] == 1
-    assert len(card["ticks"]) == 6 and all(card["ticks"])
+    assert card["share"] == 100
 
 
 def test_participation_card_counts_everyone_registered(results, make_user_with_profile):
@@ -82,6 +81,21 @@ def test_participation_card_counts_everyone_registered(results, make_user_with_p
     card = results_page.participation_card(replace(results, registered=10))
     assert (card["registered"], card["responded"], card["pending"]) == (10, 6, 4)
     assert card["percent"] == 60
+    assert card["share"] == 60
+
+
+def test_participation_card_leaves_a_gap_for_a_single_pending_person(results):
+    from dataclasses import replace
+
+    card = results_page.participation_card(replace(results, registered=300))
+    assert card["share"] == 2
+
+
+def test_participation_card_is_empty_with_nobody_registered(results):
+    from dataclasses import replace
+
+    card = results_page.participation_card(replace(results, registered=0))
+    assert (card["percent"], card["share"]) == (None, 0)
 
 
 def test_sex_card_percents_sum_to_100(results):

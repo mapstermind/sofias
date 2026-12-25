@@ -271,6 +271,9 @@ def test_the_participation_card_counts_registered_people(
         html.index('id="participacion-titulo"') : html.index('id="guia1-titulo"')
     ]
     assert "Registrados</dt>" in card
+    assert "personas registradas respondieron" in card
+    assert "stroke-dasharray=" in card
+    assert "Cada marca" not in card
     assert "cuenta" not in card and "activad" not in card
 
 
