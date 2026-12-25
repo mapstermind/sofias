@@ -12,6 +12,8 @@ from apps.core.charts import StemChart, largest_remainder, stem_chart
 from apps.nom035.results import AT_RISK, PALETTE_DOMINIO, DistributionRow, StatsRow
 
 UNIT = ("colaborador", "colaboradores")
+# An age column is labelled with the age its band starts at, except the two ends.
+AGE_COLUMN_LABELS = {"15-19": "<20", "60-mas": "60+", "none": "—"}
 
 
 def _levels(slices) -> list[dict]:
@@ -170,7 +172,7 @@ def age_card(results, selected=(), url_for=lambda slug, on: "") -> list[dict]:
     peak = max((s.value for s in shown), default=0)
     return [
         {
-            "label": s.label.split("–")[0].split(" ")[0] if s.key != "none" else "—",
+            "label": AGE_COLUMN_LABELS.get(s.key, s.label.split("–")[0]),
             "name": s.label,
             "value": s.value,
             "height": round(s.value * 80 / peak, 2) if peak else 0.0,

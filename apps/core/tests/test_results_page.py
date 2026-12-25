@@ -133,3 +133,20 @@ def test_age_columns_link_to_the_page_filtered_by_that_band(results):
     assert by_name["25–29"]["selected"] and by_name["25–29"]["url"] == "/r/?off=25-29"
     assert by_name["30–34"]["url"] == "/r/?on=30-34"
     assert all(a["url"] == "" for a in card if a["name"] == "Sin dato")
+
+
+def test_age_card_labels_the_open_ended_columns(results):
+    card = results_page.age_card(results)
+    assert [a["label"] for a in card][:10] == [
+        "<20",
+        "20",
+        "25",
+        "30",
+        "35",
+        "40",
+        "45",
+        "50",
+        "55",
+        "60+",
+    ]
+    assert (card[0]["name"], card[9]["name"]) == ("15–19", "60 o más")
