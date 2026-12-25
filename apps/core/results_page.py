@@ -1,6 +1,6 @@
 """What the results page draws, shaped from `apps.nom035.results.Results`.
 
-Pairs each distribution with its statistics, picks what *Ver* selects, and
+Pairs each distribution with its statistics, picks what *Categoría* selects, and
 shapes the small cards. Pure Python on the results tree, so a template never
 looks a row up by key. The small-group rule is already applied in `Results`: a
 suppressed group has no rows here either.
@@ -40,7 +40,7 @@ class Group:
     dist: DistributionRow
     stats: StatsRow
     children: tuple["Group", ...] = ()
-    view_url: str = ""  # the page with this group chosen in *Ver*
+    view_url: str = ""  # the page with this group chosen in *Categoría*
 
     @property
     def key(self) -> str:
@@ -99,10 +99,10 @@ def groups(results) -> tuple[Group, tuple[Group, ...]]:
 def hero_for(
     results, ver: str, view_url=lambda key: ""
 ) -> tuple[Hero, tuple[Group, ...]]:
-    """The main box and the right-hand column's groups for the chosen *Ver*.
+    """The main box and the right-hand column's groups for the chosen *Categoría*.
 
     With the final score chosen the column lists the categorías, each carrying
-    `view_url(key)`, the link that chooses it in *Ver*; with a categoría chosen
+    `view_url(key)`, the link that chooses it in *Categoría*; with a categoría chosen
     the main box shows it and the column lists its dominios.
     """
     final, categorias = groups(results)

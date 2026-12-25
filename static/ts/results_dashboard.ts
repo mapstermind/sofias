@@ -3,7 +3,7 @@
  *
  * The NOM-035 results page (templates/core/company_results.html).
  *
- * Swaps #results-body with the fragment URL when the survey or *Ver* changes or
+ * Swaps #results-body with the fragment URL when the survey or *Categoría* changes or
  * the filter form is applied, and keeps the address bar, the *Filtros* count and
  * the inline *Limpiar filtros* in step. Without this script the form is a plain
  * GET form and the page reloads. The main box's two views and its chosen level
@@ -33,7 +33,7 @@ function applyParamsToForm(form: HTMLFormElement, params: URLSearchParams): void
     if (element instanceof HTMLInputElement && (element.type === "checkbox" || element.type === "radio")) {
       element.checked = params.getAll(element.name).includes(element.value);
     } else if (element instanceof HTMLSelectElement) {
-      // A parameter that is absent means the first, empty option (*Ver* back on the final score).
+      // A parameter that is absent means the first, empty option (*Categoría* back on the final score).
       element.value = params.get(element.name) ?? "";
     }
   }

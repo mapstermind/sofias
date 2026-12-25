@@ -13,7 +13,7 @@
     {% comment %}
     One form around the whole board, so the sticky strip can hold *Filtros*:
     the pickers scroll away, the strip does not. The strip says what is shown
-    (*Mostrando*) and for whom (the filters as removable chips) wherever the page
+    (*Categoría*) and for whom (the filters as removable chips) wherever the page
     is scrolled to. static/ts/results_dashboard.ts swaps the strip's summary and
     the body instead of reloading.
     {% endcomment %}
@@ -28,10 +28,10 @@
             {% endfor %}
           </select>
         </label>
-        <label class="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:min-w-64 sm:flex-1">
-          <span class="shrink-0 text-sm font-medium text-neutral-700">Mostrando</span>
+        <label class="flex w-full min-w-0 flex-col gap-1 sm:w-auto sm:min-w-64 sm:flex-1 sm:flex-row sm:items-center sm:gap-2">
+          <span class="shrink-0 text-sm font-medium text-neutral-700">Categoría</span>
           <select name="ver" class="control">
-            <option value=""{% if not ver %} selected{% endif %}>Calificación final</option>
+            <option value=""{% if not ver %} selected{% endif %}>Todas (calificación final)</option>
             {% for key, label in ver_options %}<option value="{{ key }}"{% if key == ver %} selected{% endif %}>{{ label }}</option>{% endfor %}
           </select>
         </label>

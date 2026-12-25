@@ -1,17 +1,18 @@
 {% load icons %}
 {% comment %}
-What the page is showing and for whom, in the sticky strip: the *Mostrando*
+What the page is showing and for whom, in the sticky strip: the *Categoría*
 chip (dark, because it is what is measured, not a filter), then the group's
 filters as removable chips, then how many colaboradores they leave. On a phone
-the row scrolls sideways inside the strip; from `sm` it wraps.
+the row scrolls sideways inside the strip, and the *Categoría* chip wraps its
+text so a long name is read in full; from `sm` the row wraps.
 {% endcomment %}
 <div data-group-line data-filtered="{% if pills %}true{% else %}false{% endif %}" tabindex="-1" class="flex min-w-0 items-center gap-2 overflow-x-auto py-1 text-sm text-neutral-600 [scrollbar-width:none] focus:outline-none sm:flex-wrap sm:overflow-visible">
   {% if ver %}
-    <a href="{{ ver_clear_url }}" data-results-link class="chip shrink-0 border-neutral-900 bg-neutral-900 text-white hover:bg-neutral-700">
-      Mostrando: {{ ver_label }} {% icon "x-mark" "size-4" %}<span class="sr-only">Volver a la calificación final</span>
+    <a href="{{ ver_clear_url }}" data-results-link class="chip max-w-full shrink-0 border-neutral-900 bg-neutral-900 py-1 text-white hover:bg-neutral-700">
+      Categoría: {{ ver_label }} {% icon "x-mark" "size-4 shrink-0" %}<span class="sr-only">Volver a todas las categorías</span>
     </a>
   {% else %}
-    <span class="pill shrink-0 bg-white text-neutral-900">Mostrando: Calificación final</span>
+    <span class="pill max-w-full shrink-0 bg-white py-1 whitespace-normal text-neutral-900">Categoría: Todas (calificación final)</span>
   {% endif %}
   {% for pill in pills %}
     <a href="{{ pill.remove_url }}" data-results-link
