@@ -20,7 +20,7 @@
 
 /* Widths a view can pass as `container_width` (see templates/base_app.html).
    They are chosen in Python by name, so no scan can see them. */
-@source inline("max-w-5xl max-w-6xl");
+@source inline("max-w-6xl max-w-7xl");
 
 /* ── Figtree ────────────────────────────────────────────────────────────────
    Variable WOFF2, weights 300–900 (SIL OFL, static/fonts/figtree/OFL.txt).

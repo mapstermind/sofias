@@ -73,9 +73,9 @@ def test_main_can_receive_focus_after_the_jump(exec_client):
 
 
 def test_the_gutter_follows_the_pages_content_width(exec_client):
-    """The default column is 5xl; the results page widens to 6xl."""
-    assert "--container-5xl" in _root(_get(exec_client, DASHBOARD_URL))
-    assert "--container-6xl" in _root(_get(exec_client, RESULTS_URL))
+    """The dashboard and the results page share the standard width, 7xl."""
+    assert "--container-7xl" in _root(_get(exec_client, DASHBOARD_URL))
+    assert "--container-7xl" in _root(_get(exec_client, RESULTS_URL))
 
 
 def test_the_survey_form_opts_out(

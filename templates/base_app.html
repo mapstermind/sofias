@@ -3,11 +3,13 @@
 
 {% block body %}
 {% comment %}
-A view may pass `container_width` (e.g. "max-w-6xl") to widen its page; the header,
-main and footer share it so they stay aligned. Omit it for the standard width.
+A view may pass `container_width` (e.g. "max-w-6xl") to change its page's width; the
+header, main, footer and "Volver arriba" share it so they stay aligned. Omit it for
+the standard width, max-w-7xl.
 Any width a view passes must be safelisted in static/css/main.css — Tailwind only
 scans templates/, so a class named in Python is never compiled otherwise.
 {% endcomment %}
+{% with container_width=container_width|default:"max-w-7xl" %}
 {% comment %}
 One header row at every width: the logo, the company sections (a switcher
 below `lg`, tabs from `lg`, from `{% company_nav %}`), and the user menu. A
@@ -16,7 +18,7 @@ to the viewer's surveys instead.
 Company context and back links belong to the page, in `page_context` below.
 {% endcomment %}
 <header class="border-b border-neutral-200 bg-white">
-  <div class="mx-auto flex h-14 items-center justify-between gap-3 px-4 lg:h-15 {{ container_width|default:"max-w-5xl" }}">
+  <div class="mx-auto flex h-14 items-center justify-between gap-3 px-4 lg:h-15 {{ container_width }}">
     <div class="flex h-full min-w-0 items-center gap-3 lg:gap-6">
       <a href="{% url 'core:home' %}" class="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2">
         {% include "_logo.html" with css_class="h-7 w-auto text-primary-700" %}
@@ -33,11 +35,12 @@ Company context and back links belong to the page, in `page_context` below.
   </div>
 </header>
 
-<main id="main" tabindex="-1" class="flex-1 mx-auto w-full {{ container_width|default:"max-w-5xl" }} px-4 py-10 focus:outline-none">
+<main id="main" tabindex="-1" class="flex-1 mx-auto w-full {{ container_width }} px-4 py-10 focus:outline-none">
   {% block page_context %}{% include "_page_context.html" %}{% endblock %}
   {% include "_messages.html" %}
   {% block content %}{% endblock %}
 </main>
 {% include "_footer.html" %}
 {% block back_to_top %}{% include "_back_to_top.html" %}{% endblock %}
+{% endwith %}
 {% endblock %}

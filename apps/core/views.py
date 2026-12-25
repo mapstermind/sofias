@@ -594,7 +594,6 @@ class EmployeeDetailView(LoginRequiredMixin, View):
                 "survey_progress": survey_progress,
                 "submissions_data": submissions_data,
                 "valuation": valuation,
-                "container_width": "max-w-6xl",
             },
         )
 
@@ -784,7 +783,6 @@ def _results_context(request, company, reference_code) -> dict:
         ],
         "page_url": page_url,
         "fragment_url": fragment_url,
-        "container_width": "max-w-6xl",
     }
 
 
