@@ -50,13 +50,11 @@ sudo -u postgres psql -c "CREATE USER sofias WITH PASSWORD 'sofias';"
 sudo -u postgres psql -c "CREATE DATABASE sofias OWNER sofias;"
 
 cp .env.example .env              # then set DB_PASSWORD to the password above
-poetry install && source .venv/bin/activate
+make install
 
-python manage.py migrate
-python manage.py bootstrap_groups     # the four role groups
-python manage.py seed_nom035_survey   # the NOM-035 questionnaire
-python manage.py createsuperuser      # use a lowercase email
-python manage.py runserver
+make setup                        # tables, role groups and the NOM-035 questionnaire
+make superuser                    # use a lowercase email
+make serve
 ```
 
 Then sign in at `/admin/` and add your superuser to the **Administrador** group
@@ -75,6 +73,9 @@ make lint               # ruff check --fix
 make fmt                # ruff format
 make migrate            # apply migrations
 make bootstrap-groups   # create/re-sync permission groups
+make seed-survey        # load/re-sync the NOM-035 questionnaire
+make setup              # migrate + bootstrap-groups + seed-survey, for an empty database
+make superuser          # create an operator account
 ```
 
 Frontend assets:
