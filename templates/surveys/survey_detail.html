@@ -69,25 +69,17 @@ what a respondent meets on reaching the end of the questions.
   on a phone, where the column is in the normal flow.
   {% endcomment %}
   <div class="w-full flex flex-col items-end gap-5 lg:sticky lg:top-6 lg:max-h-[calc(100vh_-_3rem)] lg:overflow-y-auto lg:px-1">
-    <!-- Below `lg:` the instructions live in the modal this page already
-         carries, reached from the action bar. -->
-    <div class="card hidden w-full p-4 lg:block">
-      <h2 class="text-sm font-semibold text-neutral-900 mb-2">Instrucciones</h2>
-      <div class="text-base text-neutral-600 space-y-3 max-h-[45vh] overflow-y-auto">
-        {% include "surveys/_instrucciones_content.html" %}
-      </div>
-    </div>
-
     {% comment %}
     Progress and the save button are one element, not two: below `lg:` it is a
-    bar pinned to the bottom of the screen, at `lg:` it sits in the sidebar. A
-    second copy would render the progress ids twice, and `getElementById`
-    returns the first — so the visible bar would freeze while the hidden one
-    updated. apps/surveys/tests/test_survey_page_contract.py holds that line.
+    bar pinned to the bottom of the screen, at `lg:` it is the sidebar's first
+    card. A second copy would render the progress ids twice, and
+    `getElementById` returns the first — so the visible bar would freeze while
+    the hidden one updated. apps/surveys/tests/test_survey_page_contract.py
+    holds that line.
     {% endcomment %}
     <div id="survey-actions"
-         class="fixed inset-x-0 bottom-0 z-40 flex flex-col gap-2 border-t border-neutral-200 bg-white px-4 py-3 shadow-[0_-1px_3px_rgba(0,0,0,0.06)]
-                lg:static lg:z-auto lg:w-full lg:gap-2 lg:border-0 lg:bg-transparent lg:px-1 lg:py-0 lg:shadow-none">
+         class="card fixed inset-x-0 bottom-0 z-40 flex flex-col gap-2 rounded-none border-x-0 border-b-0 px-4 py-3 shadow-[0_-1px_3px_rgba(0,0,0,0.06)]
+                lg:static lg:z-auto lg:w-full lg:rounded-xl lg:border lg:p-4 lg:shadow-sm">
       {% if total_questions %}
       <div class="w-full" id="progress-total" data-total="{{ total_questions }}">
         <div class="flex justify-between text-sm text-neutral-500 mb-1">
@@ -112,6 +104,15 @@ what a respondent meets on reaching the end of the questions.
           class="btn btn-primary flex-1 lg:w-full lg:flex-none">
           {% if is_edit %}Guardar cambios{% else %}Guardar progreso{% endif %}
         </button>
+      </div>
+    </div>
+
+    <!-- Below `lg:` the instructions live in the modal this page already
+         carries, reached from the action bar. -->
+    <div class="card hidden w-full p-4 lg:block">
+      <h2 class="text-sm font-semibold text-neutral-900 mb-2">Instrucciones</h2>
+      <div class="text-base text-neutral-600 space-y-3 max-h-[45vh] overflow-y-auto">
+        {% include "surveys/_instrucciones_content.html" %}
       </div>
     </div>
 
