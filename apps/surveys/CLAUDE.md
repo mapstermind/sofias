@@ -64,5 +64,4 @@ On a refused answer `survey_detail` saves nothing and renders the posted values 
 
 - Answers are **not** stored here — see `apps/responses.Answer` (FK to `surveys.Question`).
 - The NOM-035 instrument is built by `python manage.py seed_nom035_survey` (data in `apps/core/management/commands/_nom035_data.py`). There is no interactive authoring CLI.
-- Migrations were reset for this model (ADR-0002); `apps/surveys` and `apps/responses` start at a fresh `0001`.
 - User-facing strings/URLs are Spanish, including `_parse_value`'s error messages. The instructions (`_instrucciones_content.html`) are the norm's own points; the questions keep the norm's wording.

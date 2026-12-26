@@ -2,7 +2,17 @@
 
 This guide takes a fresh machine to a running SOFIA-S instance with one operator account that can log in. It is the technical half of getting a client onto the platform; the operator half — creating a company, adding its users and assigning the survey — is [`user-onboarding.md`](user-onboarding.md).
 
-The commands assume Ubuntu/Debian. Run every `python manage.py` command from the project root with the virtualenv active (`source .venv/bin/activate`), or prefix it with `poetry run`.
+The commands assume Ubuntu/Debian. Run every `make` command from the project root. The targets go through `poetry run`, so there is no virtualenv to activate.
+
+**In short**, once the packages, the database and `.env` are in place (steps 1–4):
+
+```bash
+make setup       # tables, role groups and the NOM-035 questionnaire
+make superuser   # the operator account
+make serve       # run it, then add the account to the Administrador group
+```
+
+If the project is already installed and only its database is new and empty, start at [step 5](#5-initialize-the-database).
 
 ## 1. Install system packages
 
@@ -10,12 +20,13 @@ The commands assume Ubuntu/Debian. Run every `python manage.py` command from the
 |---|---|
 | Python 3.13 | The project pins 3.13 (`.python-version`, `pyproject.toml`). |
 | Poetry 2.x | Installs the Python dependencies. |
+| Make | Runs the project's command shortcuts (`Makefile`). |
 | PostgreSQL 17, built with ICU | The database. Spanish-text columns use the `es-MX-x-icu` collation, so `migrate` fails on a server without ICU. The standard PGDG and Ubuntu packages include it. |
 | Pango | WeasyPrint renders the report PDF with it. Without it everything works except the PDF download, which fails with a server error. |
 | Node.js 20 or newer | **Optional.** The compiled CSS and JavaScript are committed, so the platform runs without Node. You only need it to rebuild them after editing templates or `static/ts/`. |
 
 ```bash
-sudo apt install -y postgresql-17
+sudo apt install -y make postgresql-17
 sudo apt install -y libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
 
 sudo systemctl start postgresql
@@ -50,11 +61,10 @@ sudo -u postgres psql -c "ALTER USER sofias CREATEDB;"
 ```bash
 git clone <repository-url> sofias
 cd sofias
-poetry install
-source .venv/bin/activate
+make install
 ```
 
-`poetry.lock` is not committed, so `poetry install` resolves the dependencies fresh.
+`poetry.lock` is not committed, so `make install` resolves the dependencies fresh.
 
 ## 4. Configure `.env`
 
@@ -68,7 +78,7 @@ Then edit it. `SECRET_KEY` and `DB_PASSWORD` have no default: if either is missi
 
 | Variable | What to set |
 |---|---|
-| `SECRET_KEY` | **Required.** A long random string. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(50))"`. |
+| `SECRET_KEY` | **Required.** A long random string. Generate one with `python3 -c "import secrets; print(secrets.token_urlsafe(50))"`. |
 | `DEBUG` | `True` on a development machine, `False` anywhere real users connect. |
 | `ALLOWED_HOSTS` | Comma-separated hostnames/IPs the server answers to. Required when `DEBUG=False`. To reach a development server from another device, add this machine's LAN IP. |
 | `DB_PASSWORD` | **Required.** The password from step 2. The example's value is a placeholder — replace it, or the connection fails. |
@@ -82,24 +92,24 @@ Then edit it. `SECRET_KEY` and `DB_PASSWORD` have no default: if either is missi
 
 ## 5. Initialize the database
 
-Run these three commands, in this order:
-
 ```bash
-python manage.py migrate
-python manage.py bootstrap_groups
-python manage.py seed_nom035_survey
+make setup
 ```
 
-- `migrate` creates the tables. It also gives the permissions their Spanish names.
-- `bootstrap_groups` creates the four role groups — `Administrador`, `Ejecutivo principal`, `Ejecutivo secundario`, `Empleado` — and their permissions. It needs `migrate` to have run first.
-- `seed_nom035_survey` loads the NOM-035 questionnaire. Without it there is no survey to assign to a company.
+It runs three steps in order and stops if one fails. Each is also a target of its own:
 
-Both commands are safe to run again; they bring the groups and the survey back to their defined state.
+- `make migrate` creates the tables. It also gives the permissions their Spanish names.
+- `make bootstrap-groups` creates the four role groups — `Administrador`, `Ejecutivo principal`, `Ejecutivo secundario`, `Empleado` — and their permissions. It needs `make migrate` to have run first.
+- `make seed-survey` loads the NOM-035 questionnaire. Without it there is no survey to assign to a company.
+
+All three are safe to run again: `migrate` applies only what is missing, and the other two bring the groups and the survey back to their defined state.
+
+Nothing else is loaded: there are no companies, users or survey assignments until you create them.
 
 ## 6. Create the operator account
 
 ```bash
-python manage.py createsuperuser
+make superuser
 ```
 
 It asks for a username, an email and a password.
@@ -118,10 +128,10 @@ Without the group, the public login sends a superuser to the profile-activation 
 ## 7. Run the server and check it works
 
 ```bash
-python manage.py runserver
+make serve
 ```
 
-Or `make serve`. To reach it from another device on the network, use `make serve-lan` (port 8000 on all interfaces) and add the machine's LAN IP to `ALLOWED_HOSTS`.
+To reach it from another device on the network, use `make serve-lan` (port 8000 on all interfaces) and add the machine's LAN IP to `ALLOWED_HOSTS`.
 
 Check:
 
@@ -130,7 +140,9 @@ Check:
 - [ ] **Autenticación y Autorización → Grupos** lists the four groups.
 - [ ] `http://localhost:8000/cuentas/ingresar/` accepts your email, the code arrives (in the terminal, with the console backend), and after entering it you land on **Empresas** (`/empresas/`).
 
-The platform is ready. Continue with [`user-onboarding.md`](user-onboarding.md) to set up the first client.
+The platform is ready. Continue with [`user-onboarding.md`](user-onboarding.md) to set up the first client: the company with its áreas and localidades, its users, and the survey assignment.
+
+**Rehearsing on a development machine?** Play the collaborator in a private browser window, so that logging in as them does not end your operator session. Their login codes appear in the `make serve` terminal.
 
 ## Before real users connect
 
@@ -149,5 +161,5 @@ npm ci
 npm run build:css   # after editing templates or anything with Tailwind classes
 npm run build:js    # after editing static/ts/*.ts
 
-pytest              # needs the CREATEDB grant from step 2
+make test           # needs the CREATEDB grant from step 2
 ```

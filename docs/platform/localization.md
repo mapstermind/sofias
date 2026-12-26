@@ -182,8 +182,6 @@ Mexico abolished DST in 2022, so `America/Mexico_City` is a flat UTC−6.
 No migrations alter columns. Changing `Meta.verbose_name` generates an
 `AlterModelOptions` migration and changing a field's `verbose_name`, `help_text`
 or choice labels generates an `AlterField` — both no-ops at the database level.
-The four migrations are `accounts/0005`, `surveys/0002`, `responses/0002` and
-`nom035/0002`.
 
 ## Permission names
 

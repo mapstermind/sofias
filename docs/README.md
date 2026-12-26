@@ -115,7 +115,6 @@ Docs moved here when the feature they describe is retired or superseded. Include
 | `adr/adr-0005-two-surname-names-and-profile-demographics.md` | Why a name is three fields and demographics live on the profile |
 | `adr/adr-0006-brand-palette.md` | The brand palette: why Pizarra, the alternatives weighed |
 | `internal/user-guides/platform-setup.md` | Fresh machine → running platform with an operator account |
-| `internal/user-guides/user-onboarding.md` | Onboarding a client: company, users, survey assignment, hand-off |
-| `internal/user-guides/csv-user-import.md` | The CSV user import: columns, report, skipped rows |
+| `internal/user-guides/user-onboarding.md` | Onboarding a client: company, CSV user import, survey assignment, hand-off |
 | `internal/user-guides/rebranding.md` | (Draft) Replacing the product's name, logo and palette |
 | `internal/Guias de Referencia.md` | Single source of truth for NOM-035 scoring data |

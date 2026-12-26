@@ -128,4 +128,4 @@ Negative consequences:
 
 - Docs: `docs/platform/setup-access-codes.md`, `docs/platform/auth-and-onboarding.md`,
   `docs/platform/csv-user-import.md`
-- User guides: `docs/internal/user-guides/csv-user-import.md`, `docs/internal/user-guides/user-onboarding.md`
+- User guides: `docs/internal/user-guides/user-onboarding.md`

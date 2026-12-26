@@ -23,7 +23,6 @@ The onboarding model keeps account creation under platform/admin control while g
 Related user docs:
 
 - `docs/internal/user-guides/user-onboarding.md`
-- `docs/internal/user-guides/csv-user-import.md`
 
 Related docs:
 
@@ -233,8 +232,7 @@ Logout is POST-only at `/cuentas/cerrar-sesion/`.
   - Only one unused `SetupAccessCode` may exist per user.
   - Unused setup access code values are globally unique.
 - Migrations:
-  - `accounts.0007` declares `User.paternal_last_name` and `User.maternal_last_name`.
-  - `accounts.0008` declares `UserProfile.sex` and `UserProfile.date_of_birth`, and clears `UserProfile.is_activated` so every profile passes through the activation form that collects them.
+  - `apps/accounts/migrations/0001_initial.py` declares `User.paternal_last_name` and `User.maternal_last_name`, and `UserProfile.sex` and `UserProfile.date_of_birth`.
 
 ## Side effects
 

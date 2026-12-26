@@ -42,7 +42,7 @@ function setupCSVImportForm(): void {
 
   function resetSubmit(): void {
     submitButton.disabled = false;
-    submitButton.value = "Importar usuarios";
+    submitButton.value = "Importar colaboradores";
   }
 
   form.addEventListener("submit", (event) => {
