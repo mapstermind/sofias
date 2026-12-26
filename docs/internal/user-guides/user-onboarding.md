@@ -64,26 +64,9 @@ The company list has an *Áreas* column, so a company still missing its áreas i
 
 ## 2. Add the company's users
 
-Every client user — executives and employees alike — is created by importing a CSV file. The import creates the account, links it to the company, gives it its role and, when needed, generates its código de acceso, all in one step.
+Every client user — executives and employees alike — is created by importing a CSV file with one row per person. The import creates the account, links it to the company, gives it its role and, when needed, generates its código de acceso.
 
-### Decide each person's role
-
-| Group (in the CSV) | What they can do |
-|---|---|
-| `Ejecutivo principal` | Their company's dashboard, the roster of collaborators and the NOM-035 results. Answers the survey. |
-| `Ejecutivo secundario` | The dashboard and the roster. No results or reports. Answers the survey. |
-| `Empleado` | Answers the survey. |
-
-Executives answer the survey too — they are workers at the company like everyone else.
-
-### Decide how each person logs in
-
-- **`otp`** — the person receives a login code by email each time. Use it whenever the company's email accepts external mail. Nobody handles a password.
-- **`password`** — for companies that block external email, so login codes never arrive. The import generates a 9-digit **código de acceso** for each person; the company's HR hands it over internally, and the person uses it once to set their own password.
-
-### Import
-
-Build a file with four columns — `email`, `company_reference_code`, `group`, `auth_method` — and upload it from **Cuentas → Usuarios → Importar colaboradores**. You do not upload names, áreas or localidades: each person enters those when they activate their account.
+### Prepare the file
 
 ```csv
 email,company_reference_code,group,auth_method
@@ -93,9 +76,67 @@ ana.lopez@empresa.com,A1B2C,Empleado,otp
 carlos.ruiz@empresa.com,A1B2C,Empleado,password
 ```
 
-Download the report the import produces and check that every row says `created`. Keep it if any row used `password`: it is the only place the códigos de acceso appear.
+All four columns are required on every row:
 
-The full column rules, the report format and what to do with skipped rows are in [`csv-user-import.md`](csv-user-import.md).
+| Column | Value |
+|---|---|
+| `email` | The person's work email. Stored in lowercase; it is what they log in with. |
+| `company_reference_code` | The company's **Código de empresa**, from step 1. Case doesn't matter. |
+| `group` | The person's role, written exactly as in the roles table below. |
+| `auth_method` | How they log in: `otp` or `password`. |
+
+**Roles** — executives answer the survey too, since they are workers at the company like everyone else:
+
+| `group` | What they can do |
+|---|---|
+| `Ejecutivo principal` | Their company's dashboard, the roster of collaborators and the NOM-035 results. Answers the survey. |
+| `Ejecutivo secundario` | The dashboard and the roster. No results or reports. Answers the survey. |
+| `Empleado` | Answers the survey. |
+
+**Login methods:**
+
+- **`otp`** — the person receives a login code by email each time. Use it whenever the company's email accepts external mail. Nobody handles a password.
+- **`password`** — for companies that block external email, so login codes never arrive. The import generates a 9-digit **código de acceso**, which the person uses once to set their own password.
+
+**File rules:**
+
+- Write the four column names exactly as above, in lowercase and in any order. If one is missing or misspelled, the whole file is rejected and nobody is imported.
+- Save the file as UTF-8.
+- Extra columns are ignored, so a roster exported from another system can be uploaded as is. Names, sexo, fecha de nacimiento, área and localidad are never read from the file: each person enters those when they activate their account.
+
+### Upload it
+
+1. Go to **Cuentas → Usuarios** and click **Importar colaboradores**.
+2. Choose the `.csv` file and click **Importar colaboradores**.
+3. Open the import report that downloads.
+
+### Check the report
+
+The report has one line per row in your file. Every `status` should say `created`.
+
+| Column | |
+|---|---|
+| `row_number` | The row's line in your file. |
+| `email` | |
+| `status` | `created` or `skipped`. |
+| `message` | *Usuario creado.*, or why the row was skipped. |
+| `username` | The generated username. Nobody needs it to log in. |
+| `setup_access_code` | The 9-digit código de acceso, for `password` rows that were created. Empty otherwise. |
+
+**Keep the report if any row used `password`**: you hand its códigos de acceso to HR in [step 4](#4-hand-off-to-the-client). If you lose it, unused codes are also listed under **Cuentas → Códigos de acceso**.
+
+If a row says `skipped`, its `message` tells you what to fix:
+
+| `message` | Fix |
+|---|---|
+| *Falta valor requerido: …* | Fill in the named column on that row. |
+| *Email inválido.* | Correct the address. |
+| *auth_method debe ser otp o password.* | Use one of those two values. |
+| *No existe una empresa con ese reference_code.* | Check the Código de empresa. |
+| *No existe un grupo con ese nombre.* | Write the role exactly as in the roles table. |
+| *Ya existe un usuario con ese email.* | The person is already on the platform; nothing to do. To change their company, role or login method, delete the user and import them again. |
+
+Then upload the corrected file. Rows that were already created are skipped, never changed, so you can upload the whole file again or only the fixed rows.
 
 ## 3. Assign the survey
 
@@ -179,13 +220,14 @@ When the response window ends, go to **Encuestas → Asignaciones de encuesta**,
 | A login code never arrives | Check the platform's email settings ([`platform-setup.md`](platform-setup.md#4-configure-env)). If the company blocks external mail, that person needs the `password` path: delete their user and re-import them with `auth_method` = `password`. |
 | "Ese código no corresponde a tu empresa" at activation | The collaborator typed another company's código de empresa, or the CSV linked them to the wrong company. Check their profile under **Cuentas → Perfiles de colaborador**. |
 | A código de acceso was exposed before it was used | Delete the user under **Cuentas → Usuarios**, then re-import that one row. The import skips an email that already exists, so deleting first is required; the new import generates a new code. |
-| An import row says `skipped` | The report's `message` column says why — usually an unknown código de empresa or group, or an email that already exists. |
+| An import row says `skipped` | Its `message` column says why; the fix for each one is in [Check the report](#check-the-report). |
 | The survey doesn't appear for a collaborator | Check that the company has an assignment with **Estado** *Activa*, and that the collaborator finished activating. |
 
 ## Security rules
 
 - Prefer `otp` for everyone whose email works. Never create passwords for them.
 - Códigos de acceso go to the company's trusted HR contact through an approved internal channel, never by email from SOFIA-S.
+- Never write códigos de acceso in the file you upload; the import generates them.
 - Treat the import report as sensitive while it holds códigos de acceso. Do not store it in shared folders unless access is restricted.
 - Do not use the código de empresa as a password, and share it only with the company it belongs to.
 - Give `Administrador`, *Es staff* and *Es superusuario* only to platform operators, never to a client user.

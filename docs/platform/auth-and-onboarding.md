@@ -23,7 +23,6 @@ The onboarding model keeps account creation under platform/admin control while g
 Related user docs:
 
 - `docs/internal/user-guides/user-onboarding.md`
-- `docs/internal/user-guides/csv-user-import.md`
 
 Related docs:
 
