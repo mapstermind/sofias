@@ -33,7 +33,7 @@ Two companions exist for callers evaluating many respondents at once (dashboards
 
 - `survey_detail(assignment_id)` — `@login_required`; renders modules for the assignment's variant and handles POST. Reuses an in-progress `SurveySubmission` per (user, assignment). Closed/completed assignments redirect to `core:home`. There is **no anonymous path** — surveys are always taken by a logged-in employee.
 - `autosave_survey(assignment_id)` — POST-only AJAX; persists single changed fields without changing status.
-- `survey_submitted(assignment_id)` — acknowledgement page shown after a confirmed submission. It offers no way back into the form, because there isn't one.
+- `survey_submitted(assignment_id)` — acknowledgement page shown after a confirmed submission. It offers no way back into the form, because there isn't one. An Empleado with nothing left to answer gets `components/_all_done.html` there instead, and on *Mis encuestas* (`completion.py`, `has_finished_all_surveys`).
 
 ### Completing takes two keys
 

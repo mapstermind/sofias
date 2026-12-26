@@ -8,6 +8,12 @@
     {% include "components/_page_header.html" with title="Mis encuestas" subtitle=subtitle %}
   {% endwith %}
 
+  {% if all_done %}
+    <div class="mb-6">
+      {% include "components/_all_done.html" %}
+    </div>
+  {% endif %}
+
   {% if assignment_data %}
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {% for item in assignment_data %}

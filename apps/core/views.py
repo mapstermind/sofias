@@ -38,6 +38,7 @@ from apps.nom035.results import (
 )
 from apps.nom035.scoring import answer_score
 from apps.responses.models import Answer, SurveySubmission
+from apps.surveys.completion import has_finished_all_surveys
 from apps.surveys.models import Module, SurveyAssignment
 from apps.surveys.visibility import progress_for_modules
 
@@ -127,6 +128,7 @@ class EmployeeSurveyListView(LoginRequiredMixin, View):
             {
                 "company": company,
                 "assignment_data": assignment_data,
+                "all_done": has_finished_all_surveys(request.user, company),
             },
         )
 
