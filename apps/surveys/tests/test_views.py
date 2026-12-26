@@ -231,6 +231,30 @@ class TestSubmitConfirmation:
         assert submission.status == SurveySubmission.Status.COMPLETED
         assert submission.completed_at is not None
 
+    def test_failed_save_leaves_nothing_behind(
+        self, client, active_assignment, survey_with_questions, monkeypatch
+    ):
+        """All or nothing: never a finished survey with answers missing."""
+        questions = survey_with_questions["questions"]
+        save = Answer.objects.update_or_create
+        calls = []
+
+        def fail_on_second(**kwargs):
+            calls.append(kwargs)
+            if len(calls) == 2:
+                raise RuntimeError("database went away")
+            return save(**kwargs)
+
+        monkeypatch.setattr(Answer.objects, "update_or_create", fail_on_second)
+        with pytest.raises(RuntimeError):
+            client.post(
+                _survey_url(active_assignment.pk),
+                _answers_for(questions) | {"confirm": "1"},
+            )
+
+        assert not SurveySubmission.objects.exists()
+        assert not Answer.objects.exists()
+
     def test_confirm_cannot_complete_an_unfinished_survey(
         self, client, active_assignment, survey_with_questions
     ):

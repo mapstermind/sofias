@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -168,33 +169,35 @@ def survey_detail(request, assignment_id):
             # `confirm` on a half-filled form cannot lock it either.
             completing = all_answered and request.POST.get("confirm") == "1"
 
-            now = timezone.now()
-            new_status = (
-                SurveySubmission.Status.COMPLETED
-                if completing
-                else SurveySubmission.Status.IN_PROGRESS
-            )
+            # Status goes last: saving it as COMPLETED is what triggers scoring
+            # (`apps.nom035.signals`), which reads the answers from the database.
+            # One transaction, so no failure leaves a finished survey half saved.
+            with transaction.atomic():
+                submission, _ = SurveySubmission.objects.get_or_create(
+                    assignment=assignment,
+                    user=request.user,
+                    defaults={"status": SurveySubmission.Status.IN_PROGRESS},
+                )
 
-            submission, _ = SurveySubmission.objects.get_or_create(
-                assignment=assignment,
-                user=request.user,
-                defaults={"status": new_status},
-            )
-            submission.status = new_status
-            submission.completed_at = now if completing else None
-            submission.save(update_fields=["status", "completed_at"])
+                for question_id, val in answer_values.items():
+                    if val is None:
+                        Answer.objects.filter(
+                            submission=submission, question_id=question_id
+                        ).delete()
+                    else:
+                        Answer.objects.update_or_create(
+                            submission=submission,
+                            question_id=question_id,
+                            defaults={"value": val},
+                        )
 
-            for question_id, val in answer_values.items():
-                if val is None:
-                    Answer.objects.filter(
-                        submission=submission, question_id=question_id
-                    ).delete()
-                else:
-                    Answer.objects.update_or_create(
-                        submission=submission,
-                        question_id=question_id,
-                        defaults={"value": val},
-                    )
+                submission.status = (
+                    SurveySubmission.Status.COMPLETED
+                    if completing
+                    else SurveySubmission.Status.IN_PROGRESS
+                )
+                submission.completed_at = timezone.now() if completing else None
+                submission.save(update_fields=["status", "completed_at"])
 
             if completing:
                 return redirect("surveys:survey_submitted", assignment_id=assignment_id)
