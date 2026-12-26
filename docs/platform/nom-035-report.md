@@ -24,8 +24,7 @@ results dashboard.
 ## Why we're building it
 
 The client keeps a formal results document as evidence of having applied the
-Guías de Referencia, and the domain expert named its structure the top priority
-(`docs/internal/meetings/20260609_00.md`); the report's sections follow the
+Guías de Referencia, and the domain expert named its structure the top priority; the report's sections follow the
 order of the client's own template. Hand-assembled reports carry
 copy-paste errors — figures in the narrative that disagree with the chart beside
 them — which generating every figure-bearing sentence from data removes.

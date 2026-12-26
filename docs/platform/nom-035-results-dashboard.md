@@ -28,7 +28,7 @@ A NOM-035 analysis starts from three questions — *which categoría and dominio
 carry the risk, for whom, and how spread out is it* — and the progress dashboard
 answers none of them. The Aug 3 2026 session with the domain expert asked for
 results dashboards kept separate from the progress dashboard, built with the
-downloadable report in mind (`docs/internal/meetings/20260803.md`).
+downloadable report in mind.
 
 ## Scope
 

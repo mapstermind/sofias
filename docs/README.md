@@ -35,7 +35,6 @@ docs/
 │   ├── prompting-workflow.md        # End-to-end guide for developing a feature
 │   ├── open-findings.md             # Issues found out of scope of the change that found them
 │   ├── Guias de Referencia.md       # NOM-035 scoring source of truth
-│   ├── meetings/
 │   └── user-guides/
 └── archive/                         # Retired docs — moved here with a note of when/why
     └── internal/
@@ -75,12 +74,12 @@ One working artifact per branch: `<feature>-tasks.md`, holding the change brief 
 
 ### `docs/internal/` — The human side of the process
 
-Guides, meeting notes, roadmap context, and workflows for the team. The agent does not read most of this in a normal session, but it is not off-limits: `CLAUDE.md` points here for the full development workflow, and `Guias de Referencia.md` is the authoritative NOM-035 scoring reference it must consult.
+Guides, roadmap context, and workflows for the team. The agent does not read most of this in a normal session, but it is not off-limits: `CLAUDE.md` points here for the full development workflow, and `Guias de Referencia.md` is the authoritative NOM-035 scoring reference it must consult.
 
 - `prompting-workflow.md` is the master guide: how a request is routed, and the eight steps from there to merged.
 - `open-findings.md` tracks issues found during development that were out of scope for the change that found them.
-- `user-guides/` contains operator procedures: platform setup, onboarding a client company, the CSV import reference, rebranding.
-- `meetings/` contains background context. `Guias de Referencia.md` is the single
+- `user-guides/` contains operator procedures: platform setup, onboarding a client company (including the CSV user import), rebranding.
+- `Guias de Referencia.md` is the single
   source of truth for NOM-035 scoring data (see `.claude/CLAUDE.md`).
 
 ### `docs/archive/` — Retired docs

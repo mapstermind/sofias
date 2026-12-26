@@ -10,8 +10,8 @@ Status: Accepted
 companies and the admin uploads already-cleaned data; a managed Department model would
 add an unneeded management surface for no aggregation benefit today."
 
-Two requirements from the Aug 3 2026 session with the domain expert
-(`docs/internal/meetings/20260803.md:9-23`) invalidate that premise:
+Two requirements from the August 3, 2026 session with the domain expert
+invalidate that premise:
 
 1. When preloading a company, the admin must also load its **áreas** and
    **localidades**.
@@ -25,7 +25,7 @@ bucketed by `department.casefold()`, so "Ventas" and "ventas " merged by luck of
 normalization rather than by identity; renaming an área left every profile pointing at
 the old string; and two different companies with an "Operaciones" área were
 indistinguishable at the string level. Área-level valuation is an open item with the
-expert (`20260803.md:25`, and the unresolved rollup criterion in
+expert (raised in that session, and the unresolved rollup criterion in
 `docs/platform/nom-035-valoracion-supuestos.md:42-56`), so those buckets need stable
 identity before that work lands.
 
@@ -105,7 +105,7 @@ decision in `docs/platform/nom-035-analytics.md`.
 
 ## Links
 
-- Requirement: `docs/internal/meetings/20260803.md`
+- Requirement: session with the domain expert, August 3, 2026
 - Supersedes the free-text key decision in: `docs/platform/nom-035-analytics.md`
 - Spec: `docs/platform/auth-and-onboarding.md`, `docs/platform/database.md`
 - App docs: `apps/accounts/CLAUDE.md`, `apps/nom035/CLAUDE.md`

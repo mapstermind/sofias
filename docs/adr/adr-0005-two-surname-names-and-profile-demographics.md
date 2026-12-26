@@ -5,8 +5,7 @@ Status: Accepted
 
 ## Context
 
-The Aug 3 2026 session with the domain expert
-(`docs/internal/meetings/20260803.md`) lists what an employee must supply when
+The August 3, 2026 session with the domain expert lists what an employee must supply when
 activating their account. Four of those facts have no home in the data model:
 
 ```
@@ -131,7 +130,7 @@ everywhere.
 
 ## Links
 
-- Requirement: `docs/internal/meetings/20260803.md`
+- Requirement: session with the domain expert, August 3, 2026
 - Spec: `docs/platform/auth-and-onboarding.md`, `docs/platform/database.md`
 - Related: [ADR-0004 — per-company área/localidad catalogs](adr-0004-per-company-area-and-locality-catalogs.md)
   — establishes `UserProfile` as the home of the attributes a breakdown groups by

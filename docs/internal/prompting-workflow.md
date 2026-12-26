@@ -337,7 +337,7 @@ docs/
 │   ├── <feature>.md            # Survives the branch
 │   └── wip/
 │       └── <feature>-tasks.md  # Change brief + plan. Deleted at Step 7.
-├── internal/                   # The human side: this guide, operator guides, meeting notes
+├── internal/                   # The human side: this guide, operator guides
 └── archive/                    # Retired feature docs
 ```
 
