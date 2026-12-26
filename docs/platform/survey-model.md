@@ -223,6 +223,29 @@ requires the progress count to actually be complete, and `show_saved` requires a
 submission to exist. Neither parameter can change data; the POST body is the only
 thing that completes a submission.
 
+### Nothing left to answer
+
+An Empleado who has answered everything is told so and can leave.
+`has_finished_all_surveys` (`apps/surveys/completion.py`) is true when the viewer:
+
+- is in the Empleado group and has no dashboard access;
+- has completed at least one of their company's assignments;
+- and every *Activa* assignment of that company has their completed submission.
+
+Only the status counts: a *Cerrada* assignment they never answered is not pending, and an
+*Activa* one past its due date is. It is computed on each request, so assigning a new
+survey removes the message.
+
+`templates/components/_all_done.html` draws it in two places:
+
+- **Mis encuestas**, above the survey cards.
+- **Respuestas enviadas**, in place of the acknowledgement, with a line naming the survey
+  just sent.
+
+It says *Terminaste tus encuestas*, thanks them, tells them to wait for their company's
+instructions and offers *Cerrar sesión*, which posts to logout. While a survey is pending,
+the acknowledgement names the survey sent and offers *Ir al inicio*.
+
 ### Who may answer an assignment
 
 A respondent must hold `can_take_assigned_surveys` and have an **activated**

@@ -7,6 +7,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.responses.models import Answer, SurveySubmission
+from apps.surveys.completion import has_finished_all_surveys
 from apps.surveys.models import Question, SurveyAssignment
 from apps.surveys.visibility import progress_for_modules, visible_questions
 
@@ -324,5 +325,6 @@ def survey_submitted(request, assignment_id):
         {
             "assignment": assignment,
             "survey": assignment.survey,
+            "all_done": has_finished_all_surveys(request.user, company),
         },
     )

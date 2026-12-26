@@ -1,0 +1,23 @@
+{% comment %}
+Tells a respondent there is nothing left to answer, and offers the way out.
+`page_title` draws the heading as the page's h1, for a page with no header of
+its own; `survey_title` adds the confirmation of the survey just sent.
+{% endcomment %}
+<div class="card flex flex-col items-center gap-6 px-6 py-8 text-center sm:flex-row sm:gap-8 sm:px-10 sm:text-left">
+  {% include "components/_answer_sheet.html" %}
+  <div class="min-w-0">
+    {% if page_title %}
+      <h1 class="text-xl font-bold text-neutral-900">Terminaste tus encuestas</h1>
+    {% else %}
+      <h2 class="text-lg font-semibold text-neutral-900">Terminaste tus encuestas</h2>
+    {% endif %}
+    {% if survey_title %}
+      <p class="mt-3 text-base text-neutral-700">Enviaste tus respuestas a <span class="font-medium text-neutral-900">{{ survey_title }}</span>.</p>
+    {% endif %}
+    <p class="mt-3 max-w-prose text-base text-neutral-700">Gracias por tus respuestas. Por ahora no tienes nada más que hacer: puedes cerrar sesión y esperar las indicaciones de tu empresa.</p>
+    <form method="post" action="{% url 'accounts:logout' %}" class="mt-6">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary w-full sm:w-auto">Cerrar sesión</button>
+    </form>
+  </div>
+</div>

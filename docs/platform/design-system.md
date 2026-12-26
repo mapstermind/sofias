@@ -331,6 +331,11 @@ may be revised. Each of those changes has to be one edit.
     - **Confirmations.** A destructive action asks inside a dialog that holds the form itself:
       *Retirar publicación* on a report opens `unpublish-dialog`, whose own `btn-danger` submits. Without
       JavaScript the dialog never opens, so nothing is undone unconfirmed.
+  - **All done.** `templates/components/_all_done.html` is a card holding a decorative
+    answer-sheet drawing with a check seal (`_answer_sheet.html`, palette fills), a heading,
+    two sentences and a *Cerrar sesión* button. `page_title` makes the heading the page's
+    `h1`, and `survey_title` adds the survey just sent. When it applies is in
+    [`survey-model.md`](survey-model.md).
   - **Empty states.** `templates/components/_empty.html` takes `body`, and optionally `icon`,
     `title`, `action_url` with `action_label`, and `compact`. It draws a dashed `neutral-300`
     card holding:
@@ -443,6 +448,9 @@ is a 44px target. Company context and
 back links sit at the top of the page, not in the header. A dialog keeps a 16px gutter on each
 side and scrolls inside itself when it is taller than 85% of the screen. Error pages are a
 centered card.
+
+The all-done card is stacked and centered on a phone, its button full width; from `sm` the
+drawing sits to the left of the text.
 
 The account screens are one card on a phone: the panel is a short band at the top holding the
 logo and `brand.meaning` as one `text-sm` paragraph, and the form follows below it. The form
